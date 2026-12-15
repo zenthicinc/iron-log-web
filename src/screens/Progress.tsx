@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks'
-import { Scale, Flame, Trophy, Clock, Layers as LayersIcon, ChevronRight, Trash2, Plus, Dumbbell, TrendingUp, CalendarDays } from 'lucide-preact'
+import { Scale, Flame, Trophy, Clock, Layers as LayersIcon, ChevronRight, Trash2, Plus, Dumbbell, TrendingUp, CalendarDays, Timer } from 'lucide-preact'
 import { useDB, addWeigh, deleteWeigh, deleteSession, getDB, exById } from '../store'
 import { push, pop } from '../nav'
 import { LineChart, BarChart } from '../components/Chart'
@@ -309,8 +309,12 @@ export function SessionBody({ s, exMap, compareTo }: { s: Session; exMap: Map<st
       <div class="stat-grid">
         <div class="stat"><Clock class="ic" /><div class="v">{fmtDuration(st.duration)}</div><div class="k">Time</div></div>
         <div class="stat"><LayersIcon class="ic" /><div class="v">{st.sets}</div><div class="k">Sets {prev && delta(st.sets, prev.sets, (n) => String(Math.round(n)))}</div></div>
-        <div class="stat"><Dumbbell class="ic" /><div class="v">{fmtVolume(st.volume)}</div><div class="k">Lifted {prev && delta(st.volume, prev.volume, (n) => fmtVolume(n))}</div></div>
-        <div class="stat"><Trophy class="ic" /><div class="v">{st.reps}</div><div class="k">Reps {prev && delta(st.reps, prev.reps, (n) => String(Math.round(n)))}</div></div>
+        {st.volume > 0
+          ? <div class="stat"><Dumbbell class="ic" /><div class="v">{fmtVolume(st.volume)}</div><div class="k">Lifted {prev && delta(st.volume, prev.volume, (n) => fmtVolume(n))}</div></div>
+          : <div class="stat"><Dumbbell class="ic" /><div class="v">{st.exercises}</div><div class="k">Exercises</div></div>}
+        {st.reps > 0 || st.seconds === 0
+          ? <div class="stat"><Trophy class="ic" /><div class="v">{st.reps}</div><div class="k">Reps {prev && delta(st.reps, prev.reps, (n) => String(Math.round(n)))}</div></div>
+          : <div class="stat"><Timer class="ic" /><div class="v">{fmtClock(st.seconds)}</div><div class="k">Held</div></div>}
       </div>
       {prev && <div class="muted" style={{ fontSize: 14, margin: '10px 4px 0' }}>Compared with your last {s.name} on {fmtDate(compareTo!.start)}.</div>}
 

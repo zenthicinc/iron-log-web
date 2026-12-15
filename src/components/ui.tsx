@@ -97,7 +97,7 @@ export function Seg<T extends string>({ value, options, onChange }: { value: T; 
 }
 
 /** Press and hold repeats, so big jumps are quick. */
-function useRepeat(fn: () => void) {
+export function useRepeat(fn: () => void) {
   const t = useRef<number>(0); const i = useRef<number>(0)
   const stop = () => { clearTimeout(t.current); clearInterval(i.current) }
   useEffect(() => stop, [])

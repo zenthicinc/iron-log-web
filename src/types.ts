@@ -86,6 +86,10 @@ export interface Settings {
   goalKg: number
   keepAwake: boolean
   sound: boolean
+  /** Big one-button workout screen, or the full list of sets. */
+  workoutView: 'focus' | 'list'
+  /** Today's workout picked by hand, kept only for that day. planId 'rest' means a rest day. */
+  swap: { day: number; planId: string } | null
 }
 
 export interface Rest { endsAt: number; total: number; label: string }

@@ -1,10 +1,10 @@
-import { Settings, Play, Check, Scale, ChevronRight, Flame, Dumbbell, Moon } from 'lucide-preact'
-import { useDB, startWorkout, plansForDay, getDB } from '../store'
+import { Settings, Play, Check, Scale, ChevronRight, Flame, Dumbbell, Moon, ArrowLeftRight, CalendarX, Undo2 } from 'lucide-preact'
+import { useDB, startWorkout, plansForDay, getDB, todaysPlans, swapToday, missedThisWeek } from '../store'
 import { push, openWorkout } from '../nav'
 import { BodyPair, Thumb } from '../components/Body'
 import { WEEKDAYS, WEEKDAYS_LONG, MONTHS, startOfDay, startOfWeek, DAY, fmtDay, fmtDuration, plural } from '../lib/util'
 import { planMinutes, sessionStats } from '../lib/stats'
-import { confirm } from '../components/ui'
+import { confirm, openSheet, closeSheet, SheetFrame, toast } from '../components/ui'
 import { openLogWeight } from './Progress'
 import type { Muscle, Plan } from '../types'
 
@@ -30,7 +30,9 @@ export function Today() {
   const weighs = useDB((d) => d.weighs)
   const exMap = new Map(exercises.map((e) => [e.id, e]))
   const now = new Date(), day = now.getDay()
-  const todays = plansForDay(day)
+  useDB((d) => d.settings.swap) // redraw when today's workout is switched
+  const { plans: todays, swapped, planned } = todaysPlans()
+  const missed = missedThisWeek()
   const daily = plans.filter((p) => p.daily && p.days.includes(day))
   const today0 = startOfDay(Date.now())
   const doneToday = (id: string) => sessions.some((s) => s.planId === id && s.start >= today0)
@@ -48,19 +50,16 @@ export function Today() {
       </div>
       <div class="big-title">{hello}</div>
 
-      {active && (
-        <button class="card row tap" style={{ borderColor: 'rgba(255,90,54,.45)', background: 'linear-gradient(180deg,#2a1a16,#1b1b20)', marginBottom: 14 }} onClick={() => openWorkout(true)}>
-          <div class="icon-btn accent"><Play /></div>
-          <div class="grow"><div class="t">{active.name} is going</div><div class="s">Tap to go back to your workout</div></div>
-          <ChevronRight class="chev" />
-        </button>
-      )}
 
       {todays.length === 0 ? (
         <div class="card" style={{ padding: 20 }}>
           <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
             <div class="icon-btn" style={{ width: 54, height: 54 }}><Moon /></div>
-            <div><div style={{ fontSize: 22, fontWeight: 750 }}>Rest day</div><div class="sub" style={{ marginTop: 3, fontSize: 15.5 }}>Nothing planned today. Recover and eat well.</div></div>
+            <div><div style={{ fontSize: 22, fontWeight: 750 }}>Rest day</div><div class="sub" style={{ marginTop: 3, fontSize: 15.5 }}>{swapped ? 'You made today a rest day.' : 'Nothing planned today. Recover and eat well.'}</div></div>
+          </div>
+          <div class="btn-row" style={{ marginTop: 16, gridTemplateColumns: swapped && planned[0] ? '1fr 1fr' : '1fr' }}>
+            {swapped && planned[0] && <button class="btn secondary small" onClick={() => { swapToday(null); toast(`Back to ${planned[0].name}`) }}><Undo2 />Back to {planned[0].name}</button>}
+            <button class="btn secondary small" onClick={openSwitch}><ArrowLeftRight />Switch</button>
           </div>
         </div>
       ) : todays.map((p) => {
@@ -72,20 +71,35 @@ export function Today() {
             </div>
             <div style={{ padding: '6px 18px 18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span class="badge">Today</span>{done && <span class="badge green">Done</span>}
+                <span class="badge">{swapped ? 'Switched' : 'Today'}</span>{done && <span class="badge green">Done</span>}
               </div>
               <div style={{ fontSize: 28, fontWeight: 800, marginTop: 8, letterSpacing: '-.01em' }}>{p.name}</div>
               <div class="sub" style={{ fontSize: 16, marginTop: 3 }}>{p.focus}</div>
+              {swapped && planned[0] && planned[0].id !== p.id && <div class="muted" style={{ fontSize: 14.5, marginTop: 4, fontWeight: 600 }}>Instead of {planned[0].name}</div>}
               <div class="muted" style={{ fontSize: 15, marginTop: 6, fontWeight: 600 }}>{plural(p.items.length, 'exercise')} · about {planMinutes(p.items)} min</div>
               <div class="spacer-v" />
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 10 }}>
-                <button class="btn primary" onClick={() => startPlan(p.id)}><Play />{done ? 'Train again' : 'Start workout'}</button>
-                <button class="btn secondary inline" onClick={() => push({ name: 'plan', id: p.id })}>View</button>
+              {active?.planId === p.id
+                ? <button class="btn primary big-start" onClick={() => openWorkout(true)}><Play />Back to workout</button>
+                : <button class="btn primary big-start" onClick={() => startPlan(p.id)}><Play />{done ? 'Train again' : 'Start workout'}</button>}
+              <div class="btn-row" style={{ marginTop: 10 }}>
+                <button class="btn secondary small" onClick={openSwitch}><ArrowLeftRight />Switch</button>
+                <button class="btn secondary small" onClick={() => push({ name: 'plan', id: p.id })}>See plan</button>
               </div>
             </div>
           </div>
         )
       })}
+
+      {missed.length > 0 && !(todays.length && doneToday(todays[0].id)) && (
+        <div class="card row missed-card" style={{ marginBottom: 14 }}>
+          <div class="icon-btn" style={{ color: 'var(--accent2)' }}><CalendarX /></div>
+          <div class="grow">
+            <div class="t">You missed {missed[0].plan.name}</div>
+            <div class="s">It was on {WEEKDAYS_LONG[missed[0].day]}. Do it today?</div>
+          </div>
+          <button class="pill-btn accent" onClick={() => { swapToday(missed[0].plan.id); buzzToast(missed[0].plan.name) }}>Do it</button>
+        </div>
+      )}
 
       {daily.map((p) => {
         const m = planMuscles(p, exMap); const done = doneToday(p.id)
@@ -118,17 +132,18 @@ export function Today() {
           {[1, 2, 3, 4, 5, 6, 0].map((d, i) => {
             const t = wk + i * DAY
             const trained = sessions.some((s) => s.start >= t && s.start < t + DAY && !plans.find((p) => p.id === s.planId)?.daily)
-            const pl = plansForDay(d)[0]
             const isToday = d === day
+            const pl = isToday ? (todays[0] ?? (swapped ? undefined : plansForDay(d)[0])) : plansForDay(d)[0]
+            const wasMissed = missed.some((m) => m.day === d)
             return (
               <div key={d} style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 12.5, fontWeight: 700, color: isToday ? 'var(--accent)' : 'var(--sub)' }}>{WEEKDAYS[d]}</div>
                 <div style={{ width: 38, height: 38, margin: '7px auto 6px', borderRadius: 19, display: 'grid', placeItems: 'center',
                   background: trained ? 'var(--accent)' : isToday ? 'rgba(255,90,54,.14)' : 'var(--raised)',
-                  border: isToday && !trained ? '1.5px solid rgba(255,90,54,.7)' : '1px solid rgba(255,255,255,.08)' }}>
+                  border: isToday && !trained ? '1.5px solid rgba(255,90,54,.7)' : wasMissed ? '1.5px dashed rgba(255,154,107,.6)' : '1px solid rgba(255,255,255,.08)' }}>
                   {trained ? <Check style={{ width: 19, height: 19 }} /> : <span class="num" style={{ fontSize: 15, fontWeight: 700 }}>{new Date(t).getDate()}</span>}
                 </div>
-                <div class="ellipsis" style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)' }}>{pl ? pl.name.split(/[ ,]/)[0] : 'Rest'}</div>
+                <div class="ellipsis" style={{ fontSize: 11, fontWeight: 600, color: wasMissed ? 'var(--accent2)' : 'var(--muted)' }}>{wasMissed ? 'Missed' : pl ? pl.name.split(/[ ,]/)[0] : 'Rest'}</div>
               </div>
             )
           })}
@@ -159,6 +174,56 @@ export function Today() {
       </div>
     </>
   )
+}
+
+function buzzToast(name: string) { toast(`Today is now ${name}`, 'Change it back any time with Switch.') }
+
+/** Pick a different workout for today, for example a day you missed. */
+export function openSwitch() {
+  const id = openSheet(() => <SwitchSheet />)
+  function SwitchSheet() {
+    const plans = useDB((d) => d.plans).filter((p) => !p.daily)
+    const exercises = useDB((d) => d.exercises)
+    useDB((d) => d.settings.swap)
+    const exMap = new Map(exercises.map((e) => [e.id, e]))
+    const { plans: cur, swapped, planned } = todaysPlans()
+    const missed = missedThisWeek()
+    const missedIds = new Set(missed.map((m) => m.plan.id))
+    const pick = (planId: string | null, name: string) => { swapToday(planId); closeSheet(id); toast(planId === 'rest' ? 'Today is now a rest day' : `Today is now ${name}`) }
+    const Row = ({ p, note }: { p: Plan; note: string }) => {
+      const m = planMuscles(p, exMap); const on = cur.some((x) => x.id === p.id)
+      return (
+        <button class={'row tap' + (on ? ' picked' : '')} onClick={() => (planned.some((x) => x.id === p.id) && planned.length === 1 ? pick(null, p.name) : pick(p.id, p.name))}>
+          <Thumb primary={m.primary} secondary={m.secondary} pair />
+          <div class="grow"><div class="t">{p.name}</div><div class="s">{note}</div></div>
+          <div class={'tick' + (on ? ' on' : '')}>{on && <Check />}</div>
+        </button>
+      )
+    }
+    return (
+      <SheetFrame title="Today's workout">
+        <div class="sub" style={{ fontSize: 15.5, margin: '0 2px 14px', lineHeight: 1.4 }}>Missed a day or feel like something else? Pick what you train today. Your week plan stays the same.</div>
+        {missed.length > 0 && <>
+          <div class="label" style={{ margin: '0 4px 8px', color: 'var(--accent2)' }}>Missed this week</div>
+          <div class="list" style={{ marginBottom: 18 }}>
+            {missed.map((m) => <Row key={m.plan.id} p={m.plan} note={`Missed on ${WEEKDAYS_LONG[m.day]}`} />)}
+          </div>
+        </>}
+        <div class="label" style={{ margin: '0 4px 8px' }}>All workouts</div>
+        <div class="list">
+          {plans.filter((p) => !missedIds.has(p.id)).map((p) => (
+            <Row key={p.id} p={p} note={planned.some((x) => x.id === p.id) ? 'Planned for today' : `${plural(p.items.length, 'exercise')} · about ${planMinutes(p.items)} min`} />
+          ))}
+          <button class={'row tap' + (swapped && !cur.length ? ' picked' : '')} onClick={() => pick('rest', '')}>
+            <div class="thumb" style={{ display: 'grid', placeItems: 'center', color: 'var(--sub)' }}><Moon /></div>
+            <div class="grow"><div class="t">Rest day</div><div class="s">No workout today</div></div>
+            <div class={'tick' + (swapped && !cur.length ? ' on' : '')}>{swapped && !cur.length && <Check />}</div>
+          </button>
+        </div>
+        {swapped && planned[0] && <button class="btn secondary" style={{ marginTop: 16 }} onClick={() => pick(null, planned[0].name)}><Undo2 />Back to {planned[0].name}</button>}
+      </SheetFrame>
+    )
+  }
 }
 
 function OtherPlans() {

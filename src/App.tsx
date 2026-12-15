@@ -51,7 +51,8 @@ function MiniBar() {
   const s = useDB((d) => d.active)
   const rest = useDB((d) => d.rest)
   const [, tick] = useState(0)
-  useEffect(() => { const i = setInterval(() => tick((n) => n + 1), 500); return () => clearInterval(i) }, [])
+  // Only tick while a rest is counting down.
+  useEffect(() => { if (!rest) return; const i = setInterval(() => tick((n) => n + 1), 500); return () => clearInterval(i) }, [!!rest])
   if (!s) return null
   const n = nextSet(s)
   const total = s.exercises.reduce((a, e) => a + e.sets.length, 0)

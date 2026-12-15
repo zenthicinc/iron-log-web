@@ -6,7 +6,7 @@ import { uid } from './lib/util'
 import { bestsFor, type Bests, e1rm } from './lib/stats'
 
 const KEYS: (keyof DB)[] = ['exercises', 'deletedKeys', 'plans', 'sessions', 'active', 'rest', 'weighs', 'settings', 'seeded']
-export const DEFAULT_SETTINGS: Settings = { unit: 'kg', startKg: 51, goalKg: 65, keepAwake: true, sound: true }
+export const DEFAULT_SETTINGS: Settings = { unit: 'kg', startKg: 51, goalKg: 65, keepAwake: true, sound: true, workoutView: 'focus', swap: null }
 
 let db: DB = {
   exercises: [], deletedKeys: [], plans: [], sessions: [], active: null, rest: null, weighs: [],
@@ -81,6 +81,47 @@ export function lastSetsFor(exId: string, before = Infinity): SetEntry[] {
   return []
 }
 export function plansForDay(day: number) { return db.plans.filter((p) => !p.daily && p.days.includes(day)) }
+
+const DAY_MS = 86400000
+const dayStart = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime() }
+
+/** Today's main workouts, after any switch made today. */
+export function todaysPlans(): { plans: Plan[]; swapped: boolean; planned: Plan[] } {
+  const now = Date.now(), planned = plansForDay(new Date(now).getDay())
+  const sw = db.settings.swap
+  if (sw && sw.day === dayStart(now)) {
+    if (sw.planId === 'rest') return { plans: [], swapped: true, planned }
+    const p = db.plans.find((x) => x.id === sw.planId)
+    if (p) return { plans: [p], swapped: true, planned }
+  }
+  return { plans: planned, swapped: false, planned }
+}
+
+/** Use another plan today, or 'rest', or null to go back to the plan for today. */
+export function swapToday(planId: string | null) {
+  updateSettings({ swap: planId ? { day: dayStart(Date.now()), planId } : null })
+}
+
+/**
+ * Workouts planned earlier this week (from Monday) that were not done.
+ * A plan counts as done if it was trained on its day or any day after it.
+ */
+export function missedThisWeek(): { plan: Plan; day: number }[] {
+  const today0 = dayStart(Date.now())
+  const wd = new Date(today0).getDay()
+  const monday = today0 - ((wd + 6) % 7) * DAY_MS
+  const out: { plan: Plan; day: number }[] = []
+  for (let t = monday; t < today0; t += DAY_MS) {
+    const d = new Date(t).getDay()
+    for (const p of plansForDay(d)) {
+      const done = db.sessions.some((s) => s.start >= t && (s.planId === p.id || (s.start < t + DAY_MS && !s.planId)))
+      if (!done && !out.some((x) => x.plan.id === p.id)) out.push({ plan: p, day: d })
+    }
+  }
+  // A plan that is also today's plan is not a missed one to make up.
+  const todays = new Set(todaysPlans().plans.map((p) => p.id))
+  return out.filter((x) => !todays.has(x.plan.id)).reverse()
+}
 
 /* ---------- settings ---------- */
 export const updateSettings = (p: Partial<Settings>) => set({ settings: { ...db.settings, ...p } })

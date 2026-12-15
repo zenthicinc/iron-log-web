@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { ChevronDown, Ellipsis, Check, Plus, SkipForward, Pencil, ArrowUpDown, Trash2, Trophy, GripVertical, Play, Square, Minus, RotateCcw } from 'lucide-preact'
+import { ChevronDown, Ellipsis, Check, Plus, SkipForward, Pencil, ArrowUpDown, Trash2, Trophy, GripVertical, Play, Square, Minus, RotateCcw, Maximize2, ListChecks } from 'lucide-preact'
 import {
   useDB, getDB, completeSet, undoSet, updateSet, addSet, removeSet, nextSet, changeRest, skipRest, finishWorkout, discardWorkout,
-  renameWorkout, addToWorkout, removeFromWorkout, moveInWorkout, setEntryRest, lastSetsFor, exById,
+  renameWorkout, addToWorkout, removeFromWorkout, moveInWorkout, setEntryRest, lastSetsFor, exById, updateSettings,
 } from '../store'
+import { Focus, RestOverlay, RestStrip } from './Focus'
 import { openWorkout, showSummary } from '../nav'
 import { Figure, bestView } from '../components/Body'
 import { Stepper, MiniStep, SheetFrame, openSheet, closeSheet, confirm, toast, useSortable } from '../components/ui'
@@ -15,14 +16,7 @@ import { openExercisePicker } from './Library'
 import { setText, SessionBody, previousOf } from './Progress'
 import type { Session, SessionExercise, SetEntry } from '../types'
 
-const repRange = (e: SessionExercise) => (e.repMin && e.repMax && e.repMin !== e.repMax ? `${e.repMin} to ${e.repMax}` : `${e.repMax || e.repMin}`)
-
-/* ---------- clock that ticks while mounted ---------- */
-function useNow(ms = 1000) {
-  const [now, setNow] = useState(Date.now())
-  useEffect(() => { const i = setInterval(() => setNow(Date.now()), ms); return () => clearInterval(i) }, [ms])
-  return now
-}
+import { repRange, useNow, markSetDone } from './workoutKit'
 
 /** Lives in the app shell: ends the rest when time is up, even if the workout screen is closed. */
 export function RestWatcher() {
@@ -64,9 +58,13 @@ export function WakeKeeper() {
 export function Workout({ closing }: { closing?: boolean }) {
   const s = useDB((d) => d.active)
   const rest = useDB((d) => d.rest)
-  const now = useNow(500)
   const [reorder, setReorder] = useState(false)
+  const view = useDB((d) => d.settings.workoutView)
+  const [peek, setPeek] = useState(false)
+  useEffect(() => { if (!rest) setPeek(false) }, [!rest])
   if (!s) return null
+  const focus = view === 'focus' && !reorder && s.exercises.length > 0
+  const setView = (v: 'focus' | 'list') => updateSettings({ workoutView: v })
   const total = s.exercises.reduce((a, e) => a + e.sets.length, 0)
   const done = s.exercises.reduce((a, e) => a + e.sets.filter((x) => x.done).length, 0)
   const nxt = nextSet(s)
@@ -77,8 +75,9 @@ export function Workout({ closing }: { closing?: boolean }) {
         <button class="icon-btn" aria-label="Hide workout" onClick={() => openWorkout(false)}><ChevronDown /></button>
         <button class="wk-title" onClick={() => openMenu(setReorder)}>
           <div class="ellipsis" style={{ fontSize: 17, fontWeight: 750 }}>{s.name}</div>
-          <div class="num sub" style={{ fontSize: 14, fontWeight: 650 }}>{fmtClock((now - s.start) / 1000)}</div>
+          <WkClock start={s.start} />
         </button>
+        <button class="icon-btn" aria-label={focus ? 'Show all sets' : 'Gym mode'} onClick={() => setView(focus ? 'list' : 'focus')}>{focus ? <ListChecks /> : <Maximize2 />}</button>
         <button class="icon-btn" aria-label="Workout options" onClick={() => openMenu(setReorder)}><Ellipsis /></button>
         <button class="pill-btn accent" onClick={() => finish(s)}>Finish</button>
       </div>
@@ -86,8 +85,10 @@ export function Workout({ closing }: { closing?: boolean }) {
         <div class="sub" style={{ fontSize: 13, fontWeight: 650, marginTop: 6 }}>{done} of {plural(total, 'set')} done</div>
       </div>
 
+      {focus && rest && peek && <RestStrip rest={rest} onOpen={() => setPeek(false)} />}
+      {focus ? <Focus s={s} nxt={nxt} onList={() => setView('list')} onFinish={() => finish(s)} /> : (
       <div class="wk-body">
-        {rest && <RestPanel rest={rest} now={now} />}
+        {rest && <RestPanel rest={rest} />}
         {nxt && !reorder && <CurrentSet s={s} entry={nxt.entry} index={nxt.index} set={nxt.set} resting={!!rest} />}
         {!nxt && s.exercises.length > 0 && !reorder && (
           <div class="card center" style={{ padding: '26px 20px', borderColor: 'rgba(61,220,132,.35)', background: 'linear-gradient(180deg,#152419,#1b1b20)' }}>
@@ -114,11 +115,20 @@ export function Workout({ closing }: { closing?: boolean }) {
         <ExerciseList s={s} reorder={reorder} nextId={nxt?.set.id} />
         {!reorder && <button class="btn tinted" style={{ marginTop: 14 }} onClick={() => openExercisePicker('Add to workout', (ids) => addToWorkout(ids))}><Plus />Add exercise</button>}
       </div>
+      )}
+      {focus && rest && !peek && <RestOverlay s={s} rest={rest} nxt={nxt} onPeek={() => setPeek(true)} onFinish={() => finish(s)} />}
     </div>
   )
 }
 
-function RestPanel({ rest, now }: { rest: { endsAt: number; total: number; label: string }; now: number }) {
+/** The workout timer. Its own component, so only this text redraws each second. */
+function WkClock({ start }: { start: number }) {
+  const now = useNow(1000)
+  return <div class="num sub" style={{ fontSize: 14, fontWeight: 650 }}>{fmtClock((now - start) / 1000)}</div>
+}
+
+function RestPanel({ rest }: { rest: { endsAt: number; total: number; label: string } }) {
+  const now = useNow(250)
   const left = Math.max(0, (rest.endsAt - now) / 1000)
   const frac = Math.min(1, left / Math.max(1, rest.total))
   const R = 54, C = 2 * Math.PI * R
@@ -157,12 +167,7 @@ function CurrentSet({ s, entry, index, set, resting }: { s: Session; entry: Sess
   const side = entry.perSide ? ' each side' : ''
   const t = entry.tracking
 
-  const done = () => {
-    buzz(15)
-    const hit = completeSet(entry.id, set.id)
-    if (hit) { sound('record'); toast('New record', `${hit.exercise}: ${hit.text}`, 'gold') }
-    else if (!nextSet(getDB().active)) sound('done')
-  }
+  const done = () => { markSetDone(entry.id, set.id) }
 
   return (
     <div class={'card now-card' + (resting ? ' dim' : '')}>
