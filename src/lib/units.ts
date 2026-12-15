@@ -15,5 +15,6 @@ export function stepW(kg: number, dir: 1 | -1) {
 }
 export const fmtVolume = (kg: number) => {
   const v = toShow(kg)
-  return v >= 10000 ? `${(v / 1000).toFixed(1)}k ${unit()}` : `${Math.round(v).toLocaleString('en-US')} ${unit()}`
+  const r = v >= 10000 ? Math.round(v / 100) * 100 : Math.round(v)
+  return `${r.toLocaleString('en-US')} ${unit()}`
 }

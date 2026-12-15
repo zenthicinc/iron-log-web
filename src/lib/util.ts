@@ -30,7 +30,7 @@ export function fmtDuration(ms: number) {
   const min = Math.max(1, Math.round(ms / 60000))
   if (min < 60) return `${min} min`
   const h = Math.floor(min / 60), m = min % 60
-  return m ? `${h} h ${m} min` : `${h} h`
+  return m && h < 10 ? `${h} h ${m} min` : `${h} h`
 }
 export function fmtNum(n: number, digits = 1) {
   const r = Math.round(n * 10 ** digits) / 10 ** digits

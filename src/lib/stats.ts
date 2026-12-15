@@ -1,7 +1,7 @@
 import type { Exercise, Muscle, Session, SessionExercise, SetEntry } from '../types'
 import { startOfWeek, DAY } from './util'
 
-export const e1rm = (kg: number, reps: number) => (reps <= 0 || kg <= 0 ? 0 : reps === 1 ? kg : kg * (1 + reps / 30))
+export const e1rm = (kg: number, reps: number) => (reps <= 0 || kg <= 0 ? 0 : reps === 1 ? kg : Math.round(kg * (1 + reps / 30) * 2) / 2)
 
 export interface Bests { kg: number; e1rm: number; reps: number; seconds: number; count: number }
 export function bestsFor(exId: string, sessions: Session[]): Bests {
@@ -95,6 +95,6 @@ export function sessionRecords(s: Session, all: Session[], w: (kg: number) => st
 
 /** Rough minutes for a plan: about 40 s per set plus its rest. */
 export function planMinutes(items: { sets: number; rest: number; seconds: number }[]) {
-  const sec = items.reduce((a, i) => a + i.sets * (40 + Math.max(i.seconds - 40, 0)) + Math.max(i.sets - 1, 0) * i.rest + 60, 0)
+  const sec = items.reduce((a, i) => a + i.sets * (45 + Math.max(i.seconds - 45, 0)) + i.sets * i.rest + 90, 0)
   return Math.max(5, Math.round(sec / 60 / 5) * 5)
 }

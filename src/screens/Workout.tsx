@@ -141,8 +141,8 @@ function RestPanel({ rest, now }: { rest: { endsAt: number; total: number; label
         </div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1.3fr', gap: 8, marginTop: 16 }}>
-        <button class="btn secondary small" onClick={() => changeRest(-15)}><Minus />15 s</button>
-        <button class="btn secondary small" onClick={() => changeRest(15)}><Plus />15 s</button>
+        <button class="btn secondary small" aria-label="Take 15 seconds off" onClick={() => changeRest(-15)}><Minus />15 s</button>
+        <button class="btn secondary small" aria-label="Add 15 seconds" onClick={() => changeRest(15)}><Plus />15 s</button>
         <button class="btn tinted small" onClick={skipRest}><SkipForward />Skip rest</button>
       </div>
     </div>

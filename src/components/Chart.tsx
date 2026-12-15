@@ -33,6 +33,8 @@ export function LineChart({ points, height = 170, goal, fmt, goalLabel }:
       {points.length > 1 && <path d={d} fill="none" stroke="#ff5a36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />}
       {points.length <= 24 && points.map((p) => <circle key={p.t} cx={x(p.t)} cy={y(p.v)} r="3.5" fill="#ff5a36" stroke="#1b1b20" stroke-width="2" />)}
       <circle cx={x(last.t)} cy={y(last.v)} r="6" fill="#ff5a36" stroke="#fff" stroke-width="2.5" />
+      {points.length > 1 && <text x={x(points[0].t)} y={y(points[0].v) - 10} fill="#b4b4bd" font-size="12" font-weight="700" text-anchor="start">{fmt(points[0].v)}</text>}
+      <text x={x(last.t)} y={goal !== undefined && Math.abs(y(last.v) - y(goal)) < 24 ? y(last.v) + 24 : y(last.v) - 13} fill="#fff" font-size="12.5" font-weight="800" text-anchor={points.length > 1 ? 'end' : 'middle'}>{fmt(last.v)}</text>
       {labels.map((p, i) => (
         <text key={i} x={x(p.t)} y={height - 6} fill="#85858f" font-size="12" font-weight="600" text-anchor={labels.length === 1 ? 'middle' : i ? 'end' : 'start'}>{fmtDate(p.t)}</text>
       ))}
@@ -56,11 +58,12 @@ export function BarChart({ bars, height = 150 }: { bars: { start: number; count:
               fill={b.count ? (cur ? '#ff5a36' : 'rgba(255,90,54,.55)') : 'rgba(255,255,255,.08)'} />
             {b.count > 0 && <text x={i * bw + bw / 2} y={height - padB - h - 5} text-anchor="middle" fill="#fff" font-size="12" font-weight="700">{b.count}</text>}
             <text x={i * bw + bw / 2} y={height - 6} text-anchor="middle" fill={cur ? '#fff' : '#85858f'} font-size="11.5" font-weight="600">
-              {i === 0 || d.getDate() <= 7 ? MONTHS[d.getMonth()] : d.getDate()}
+              {d.getDate() <= 7 ? MONTHS[d.getMonth()] : d.getDate()}
             </text>
           </g>
         )
       })}
+      {bars.every((b) => !b.count) && <text x={W / 2} y={(height - padB) / 2 + 4} text-anchor="middle" fill="#85858f" font-size="14" font-weight="600">No workouts yet</text>}
     </svg>
   )
 }
