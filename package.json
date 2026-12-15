@@ -1,0 +1,28 @@
+{
+  "name": "web",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite",
+    "build": "tsc -p . && vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/sortablejs": "^1.15.9",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3",
+    "vite-plugin-pwa": "^2.0.0"
+  },
+  "dependencies": {
+    "lucide-preact": "^1.92.0",
+    "preact": "^11.3.0",
+    "sortablejs": "^1.15.7"
+  },
+  "type": "module"
+}

@@ -1,0 +1,2008 @@
+[
+{
+"key": "incline_chest_press_machine",
+"name": "Incline chest press (machine)",
+"equipment": "machine",
+"primary": [
+"chest"
+],
+"secondary": [
+"frontDelts",
+"triceps"
+],
+"cues": "Set the seat so the handles line up with your upper chest. Press up and in, then lower slowly until you feel a stretch.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "chest"
+},
+{
+"key": "chest_press_machine",
+"name": "Chest press (machine)",
+"equipment": "machine",
+"primary": [
+"chest"
+],
+"secondary": [
+"frontDelts",
+"triceps"
+],
+"cues": "Handles at mid chest. Keep your shoulder blades back and down. Press without locking your elbows hard.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "chest"
+},
+{
+"key": "chest_fly_machine",
+"name": "Chest fly (machine)",
+"equipment": "machine",
+"primary": [
+"chest"
+],
+"secondary": [
+"frontDelts"
+],
+"cues": "Soft bend in the elbows. Bring the handles together in a wide hug, squeeze for a second, open slowly.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "chest"
+},
+{
+"key": "bench_press",
+"name": "Bench press",
+"equipment": "barbell",
+"primary": [
+"chest"
+],
+"secondary": [
+"frontDelts",
+"triceps"
+],
+"cues": "Feet flat, shoulder blades pinched. Lower the bar to mid chest, then press up and slightly back.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "chest"
+},
+{
+"key": "incline_bench_press",
+"name": "Incline bench press",
+"equipment": "barbell",
+"primary": [
+"chest"
+],
+"secondary": [
+"frontDelts",
+"triceps"
+],
+"cues": "Bench at about 30 degrees. Lower to the upper chest with elbows slightly tucked.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "chest"
+},
+{
+"key": "decline_bench_press",
+"name": "Decline bench press",
+"equipment": "barbell",
+"primary": [
+"chest"
+],
+"secondary": [
+"triceps",
+"frontDelts"
+],
+"cues": "Hook your legs in. Lower the bar to the lower chest and press straight up.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "chest"
+},
+{
+"key": "db_bench_press",
+"name": "Dumbbell bench press",
+"equipment": "dumbbell",
+"primary": [
+"chest"
+],
+"secondary": [
+"frontDelts",
+"triceps"
+],
+"cues": "Lower the dumbbells beside your chest for a deep stretch, then press them up and slightly together.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "chest"
+},
+{
+"key": "incline_db_press",
+"name": "Incline dumbbell press",
+"equipment": "dumbbell",
+"primary": [
+"chest"
+],
+"secondary": [
+"frontDelts",
+"triceps"
+],
+"cues": "Bench at 30 degrees. Elbows at about 45 degrees from your body. Control the way down.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "chest"
+},
+{
+"key": "db_fly",
+"name": "Dumbbell fly",
+"equipment": "dumbbell",
+"primary": [
+"chest"
+],
+"secondary": [
+"frontDelts"
+],
+"cues": "Slight elbow bend that never changes. Open wide until you feel a stretch, then hug back up.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "chest"
+},
+{
+"key": "cable_crossover",
+"name": "Cable crossover",
+"equipment": "cable",
+"primary": [
+"chest"
+],
+"secondary": [
+"frontDelts"
+],
+"cues": "Step forward, lean a little. Pull the handles down and across in an arc and squeeze in front of your hips.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "chest"
+},
+{
+"key": "low_cable_fly",
+"name": "Low-to-high cable fly",
+"equipment": "cable",
+"primary": [
+"chest"
+],
+"secondary": [
+"frontDelts"
+],
+"cues": "Pulleys low. Sweep the handles up and together to chin height. Works the upper chest.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "chest"
+},
+{
+"key": "push_up",
+"name": "Push-up",
+"equipment": "bodyweight",
+"primary": [
+"chest"
+],
+"secondary": [
+"triceps",
+"frontDelts",
+"abs"
+],
+"cues": "Body in one straight line. Lower until your chest is a fist above the floor, then push away.",
+"tracking": "reps",
+"perSide": false,
+"category": "chest"
+},
+{
+"key": "chest_dip",
+"name": "Chest dip",
+"equipment": "bodyweight",
+"primary": [
+"chest"
+],
+"secondary": [
+"triceps",
+"frontDelts"
+],
+"cues": "Lean forward and let your elbows flare a little. Go down until your shoulders are just below your elbows.",
+"tracking": "reps",
+"perSide": false,
+"category": "chest"
+},
+{
+"key": "smith_incline_press",
+"name": "Incline press (Smith machine)",
+"equipment": "smith",
+"primary": [
+"chest"
+],
+"secondary": [
+"frontDelts",
+"triceps"
+],
+"cues": "Bench at 30 degrees under the bar. Touch the upper chest, press up smoothly.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "chest"
+},
+{
+"key": "db_pullover",
+"name": "Dumbbell pullover",
+"equipment": "dumbbell",
+"primary": [
+"lats",
+"chest"
+],
+"secondary": [
+"triceps",
+"serratus"
+],
+"cues": "Lie across a bench. Lower the dumbbell behind your head with slightly bent arms, then pull it back over your chest.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "chest"
+},
+{
+"key": "shoulder_press_machine",
+"name": "Shoulder press (machine)",
+"equipment": "machine",
+"primary": [
+"frontDelts",
+"sideDelts"
+],
+"secondary": [
+"triceps",
+"traps"
+],
+"cues": "Handles at shoulder height. Press up without shrugging, lower until your hands are near your ears.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "shoulders"
+},
+{
+"key": "overhead_press",
+"name": "Overhead press",
+"equipment": "barbell",
+"primary": [
+"frontDelts",
+"sideDelts"
+],
+"secondary": [
+"triceps",
+"traps",
+"abs"
+],
+"cues": "Squeeze your glutes and abs. Press the bar straight up, moving your head back then through.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "shoulders"
+},
+{
+"key": "db_shoulder_press",
+"name": "Dumbbell shoulder press",
+"equipment": "dumbbell",
+"primary": [
+"frontDelts",
+"sideDelts"
+],
+"secondary": [
+"triceps",
+"traps"
+],
+"cues": "Sit tall. Press the dumbbells up until your arms are straight, lower to ear height.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "shoulders"
+},
+{
+"key": "arnold_press",
+"name": "Arnold press",
+"equipment": "dumbbell",
+"primary": [
+"frontDelts",
+"sideDelts"
+],
+"secondary": [
+"triceps"
+],
+"cues": "Start with palms facing you. Rotate your palms forward as you press up.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "shoulders"
+},
+{
+"key": "lateral_raise_machine",
+"name": "Lateral raise (machine)",
+"equipment": "machine",
+"primary": [
+"sideDelts"
+],
+"secondary": [
+"traps"
+],
+"cues": "Pads on the outside of your arms. Raise out to shoulder height, lead with the elbows, lower slowly.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "shoulders"
+},
+{
+"key": "db_lateral_raise",
+"name": "Dumbbell lateral raise",
+"equipment": "dumbbell",
+"primary": [
+"sideDelts"
+],
+"secondary": [
+"traps",
+"frontDelts"
+],
+"cues": "Slight lean forward. Raise the dumbbells out to the side until shoulder height. No swinging.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "shoulders"
+},
+{
+"key": "cable_lateral_raise",
+"name": "Cable lateral raise",
+"equipment": "cable",
+"primary": [
+"sideDelts"
+],
+"secondary": [
+"traps"
+],
+"cues": "Cable low, handle in the far hand. Raise out to the side to shoulder height.",
+"tracking": "weightReps",
+"perSide": true,
+"category": "shoulders"
+},
+{
+"key": "front_raise",
+"name": "Front raise",
+"equipment": "dumbbell",
+"primary": [
+"frontDelts"
+],
+"secondary": [
+"sideDelts",
+"chest"
+],
+"cues": "Raise the dumbbells straight in front to eye level with soft elbows. Lower slowly.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "shoulders"
+},
+{
+"key": "rear_delt_fly_machine",
+"name": "Rear delt fly (machine)",
+"equipment": "machine",
+"primary": [
+"rearDelts"
+],
+"secondary": [
+"upperBack",
+"traps"
+],
+"cues": "Face the pad. Push the handles back in a wide arc, keep the arms almost straight, squeeze at the back.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "shoulders"
+},
+{
+"key": "face_pull",
+"name": "Face pull",
+"equipment": "cable",
+"primary": [
+"rearDelts"
+],
+"secondary": [
+"upperBack",
+"traps"
+],
+"cues": "Rope at face height. Pull toward your eyes and spread the rope apart, elbows high.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "shoulders"
+},
+{
+"key": "bent_over_rear_raise",
+"name": "Bent-over rear delt raise",
+"equipment": "dumbbell",
+"primary": [
+"rearDelts"
+],
+"secondary": [
+"upperBack",
+"traps"
+],
+"cues": "Hinge forward with a flat back. Raise the dumbbells out wide, thumbs slightly down.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "shoulders"
+},
+{
+"key": "upright_row",
+"name": "Upright row",
+"equipment": "cable",
+"primary": [
+"sideDelts",
+"traps"
+],
+"secondary": [
+"biceps",
+"frontDelts"
+],
+"cues": "Hands shoulder width. Pull the bar up to the lower chest leading with your elbows.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "shoulders"
+},
+{
+"key": "lat_pulldown",
+"name": "Lat pulldown",
+"equipment": "cable",
+"primary": [
+"lats"
+],
+"secondary": [
+"biceps",
+"upperBack",
+"rearDelts",
+"forearms"
+],
+"cues": "Pull the bar to your upper chest. Lead with your elbows. Control it back up in 3 seconds.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "back"
+},
+{
+"key": "close_grip_pulldown",
+"name": "Close-grip pulldown",
+"equipment": "cable",
+"primary": [
+"lats"
+],
+"secondary": [
+"biceps",
+"upperBack",
+"forearms"
+],
+"cues": "V handle. Lean back slightly and pull to your chest, elbows close to your sides.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "back"
+},
+{
+"key": "pull_up",
+"name": "Pull-up",
+"equipment": "bodyweight",
+"primary": [
+"lats"
+],
+"secondary": [
+"biceps",
+"upperBack",
+"forearms",
+"rearDelts"
+],
+"cues": "Hands just wider than shoulders. Pull your chest to the bar, lower all the way down.",
+"tracking": "reps",
+"perSide": false,
+"category": "back"
+},
+{
+"key": "chin_up",
+"name": "Chin-up",
+"equipment": "bodyweight",
+"primary": [
+"lats",
+"biceps"
+],
+"secondary": [
+"upperBack",
+"forearms"
+],
+"cues": "Palms facing you. Pull until your chin is over the bar.",
+"tracking": "reps",
+"perSide": false,
+"category": "back"
+},
+{
+"key": "assisted_pull_up",
+"name": "Assisted pull-up (machine)",
+"equipment": "machine",
+"primary": [
+"lats"
+],
+"secondary": [
+"biceps",
+"upperBack",
+"forearms"
+],
+"cues": "Kneel on the pad. More weight means more help. Pull your chest up to the handles.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "back"
+},
+{
+"key": "seated_row_machine",
+"name": "Seated row (machine)",
+"equipment": "machine",
+"primary": [
+"upperBack",
+"lats"
+],
+"secondary": [
+"biceps",
+"rearDelts",
+"traps"
+],
+"cues": "Chest on the pad. Pull the handles to your stomach, squeeze your shoulder blades together.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "back"
+},
+{
+"key": "seated_cable_row",
+"name": "Seated cable row",
+"equipment": "cable",
+"primary": [
+"upperBack",
+"lats"
+],
+"secondary": [
+"biceps",
+"rearDelts",
+"lowerBack"
+],
+"cues": "Sit tall, slight knee bend. Pull the handle to your belly button, chest up.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "back"
+},
+{
+"key": "barbell_row",
+"name": "Barbell row",
+"equipment": "barbell",
+"primary": [
+"upperBack",
+"lats"
+],
+"secondary": [
+"biceps",
+"rearDelts",
+"lowerBack",
+"forearms"
+],
+"cues": "Hinge to about 45 degrees with a flat back. Row the bar to your lower ribs.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "back"
+},
+{
+"key": "db_row",
+"name": "One-arm dumbbell row",
+"equipment": "dumbbell",
+"primary": [
+"lats",
+"upperBack"
+],
+"secondary": [
+"biceps",
+"rearDelts"
+],
+"cues": "Hand and knee on a bench. Pull the dumbbell to your hip, not your chest.",
+"tracking": "weightReps",
+"perSide": true,
+"category": "back"
+},
+{
+"key": "t_bar_row",
+"name": "T-bar row",
+"equipment": "machine",
+"primary": [
+"upperBack",
+"lats"
+],
+"secondary": [
+"biceps",
+"rearDelts",
+"lowerBack"
+],
+"cues": "Chest up, back flat. Pull the handles to your chest and squeeze.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "back"
+},
+{
+"key": "straight_arm_pulldown",
+"name": "Straight-arm pulldown",
+"equipment": "cable",
+"primary": [
+"lats"
+],
+"secondary": [
+"triceps",
+"rearDelts"
+],
+"cues": "Arms almost straight. Sweep the bar down to your thighs using your back.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "back"
+},
+{
+"key": "shrugs",
+"name": "Shrugs",
+"equipment": "dumbbell",
+"primary": [
+"traps"
+],
+"secondary": [
+"forearms"
+],
+"cues": "Stand tall with dumbbells at your sides. Lift your shoulders to your ears, hold for a second.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "back"
+},
+{
+"key": "barbell_shrug",
+"name": "Barbell shrug",
+"equipment": "barbell",
+"primary": [
+"traps"
+],
+"secondary": [
+"forearms"
+],
+"cues": "Bar in front of your thighs. Shrug straight up, no rolling.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "back"
+},
+{
+"key": "deadlift",
+"name": "Deadlift",
+"equipment": "barbell",
+"primary": [
+"hamstrings",
+"glutes",
+"lowerBack"
+],
+"secondary": [
+"traps",
+"forearms",
+"quads",
+"upperBack"
+],
+"cues": "Bar over mid foot. Flat back, chest up. Push the floor away and stand tall.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "back"
+},
+{
+"key": "back_extension",
+"name": "Back extension",
+"equipment": "bodyweight",
+"primary": [
+"lowerBack"
+],
+"secondary": [
+"glutes",
+"hamstrings"
+],
+"cues": "Hips on the pad. Lower with a flat back and rise until your body is straight. Do not over-arch.",
+"tracking": "reps",
+"perSide": false,
+"category": "back"
+},
+{
+"key": "good_morning",
+"name": "Good morning",
+"equipment": "barbell",
+"primary": [
+"hamstrings",
+"lowerBack"
+],
+"secondary": [
+"glutes"
+],
+"cues": "Light bar on your back. Push your hips back with soft knees until you feel the hamstrings.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "back"
+},
+{
+"key": "rack_pull",
+"name": "Rack pull",
+"equipment": "barbell",
+"primary": [
+"lowerBack",
+"traps",
+"glutes"
+],
+"secondary": [
+"hamstrings",
+"forearms",
+"upperBack"
+],
+"cues": "Bar just below the knees. Lock out by squeezing your glutes.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "back"
+},
+{
+"key": "barbell_curl",
+"name": "Barbell curl",
+"equipment": "barbell",
+"primary": [
+"biceps"
+],
+"secondary": [
+"forearms"
+],
+"cues": "Elbows pinned to your sides. Curl up and lower slowly. No swinging.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "biceps"
+},
+{
+"key": "ez_curl",
+"name": "EZ-bar curl",
+"equipment": "ezBar",
+"primary": [
+"biceps"
+],
+"secondary": [
+"forearms"
+],
+"cues": "Grip the angled part of the bar. Curl to your chest, lower all the way.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "biceps"
+},
+{
+"key": "db_curl",
+"name": "Dumbbell curl",
+"equipment": "dumbbell",
+"primary": [
+"biceps"
+],
+"secondary": [
+"forearms"
+],
+"cues": "Turn your palms up as you curl. Lower fully each rep.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "biceps"
+},
+{
+"key": "incline_db_curl",
+"name": "Incline dumbbell curl",
+"equipment": "dumbbell",
+"primary": [
+"biceps"
+],
+"secondary": [
+"forearms"
+],
+"cues": "Bench at 45 degrees. Let your arms hang behind you for a big stretch, then curl.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "biceps"
+},
+{
+"key": "preacher_curl",
+"name": "Preacher curl",
+"equipment": "ezBar",
+"primary": [
+"biceps"
+],
+"secondary": [
+"forearms"
+],
+"cues": "Arms flat on the pad. Lower until your arms are almost straight. Works on the machine too.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "biceps"
+},
+{
+"key": "hammer_curl",
+"name": "Hammer curl",
+"equipment": "dumbbell",
+"primary": [
+"biceps",
+"forearms"
+],
+"secondary": [],
+"cues": "Palms face each other the whole time. Curl up with your elbows still.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "biceps"
+},
+{
+"key": "rope_hammer_curl",
+"name": "Rope hammer curl",
+"equipment": "cable",
+"primary": [
+"biceps",
+"forearms"
+],
+"secondary": [],
+"cues": "Rope on a low pulley, thumbs up. Curl to your chest and squeeze.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "biceps"
+},
+{
+"key": "cable_curl",
+"name": "Cable curl",
+"equipment": "cable",
+"primary": [
+"biceps"
+],
+"secondary": [
+"forearms"
+],
+"cues": "Straight bar on a low pulley. Keep tension the whole way up and down.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "biceps"
+},
+{
+"key": "concentration_curl",
+"name": "Concentration curl",
+"equipment": "dumbbell",
+"primary": [
+"biceps"
+],
+"secondary": [],
+"cues": "Elbow against the inside of your thigh. Curl slowly and squeeze at the top.",
+"tracking": "weightReps",
+"perSide": true,
+"category": "biceps"
+},
+{
+"key": "spider_curl",
+"name": "Spider curl",
+"equipment": "dumbbell",
+"primary": [
+"biceps"
+],
+"secondary": [
+"forearms"
+],
+"cues": "Chest on an incline bench, arms hanging straight down. Curl without moving your elbows.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "biceps"
+},
+{
+"key": "tricep_pushdown",
+"name": "Tricep pushdown",
+"equipment": "cable",
+"primary": [
+"triceps"
+],
+"secondary": [],
+"cues": "Elbows tight to your sides. Push the bar down until your arms are straight, control it up.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "triceps"
+},
+{
+"key": "rope_pushdown",
+"name": "Rope pushdown",
+"equipment": "cable",
+"primary": [
+"triceps"
+],
+"secondary": [],
+"cues": "Push down and pull the rope apart at the bottom.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "triceps"
+},
+{
+"key": "overhead_tricep_extension",
+"name": "Overhead tricep extension",
+"equipment": "cable",
+"primary": [
+"triceps"
+],
+"secondary": [],
+"cues": "Face away from the cable. Elbows by your ears, straighten your arms overhead.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "triceps"
+},
+{
+"key": "skull_crusher",
+"name": "Skull crusher",
+"equipment": "ezBar",
+"primary": [
+"triceps"
+],
+"secondary": [],
+"cues": "Lie on a bench. Lower the bar toward your forehead by bending only the elbows.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "triceps"
+},
+{
+"key": "close_grip_bench",
+"name": "Close-grip bench press",
+"equipment": "barbell",
+"primary": [
+"triceps",
+"chest"
+],
+"secondary": [
+"frontDelts"
+],
+"cues": "Hands shoulder width. Elbows close to your body. Lower to the lower chest.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "triceps"
+},
+{
+"key": "bench_dip",
+"name": "Bench dip",
+"equipment": "bodyweight",
+"primary": [
+"triceps"
+],
+"secondary": [
+"chest",
+"frontDelts"
+],
+"cues": "Hands on a bench behind you. Lower until your elbows are at 90 degrees, then push up.",
+"tracking": "reps",
+"perSide": false,
+"category": "triceps"
+},
+{
+"key": "db_kickback",
+"name": "Dumbbell kickback",
+"equipment": "dumbbell",
+"primary": [
+"triceps"
+],
+"secondary": [],
+"cues": "Hinge forward, upper arm parallel to the floor. Straighten your arm back.",
+"tracking": "weightReps",
+"perSide": true,
+"category": "triceps"
+},
+{
+"key": "dip_machine",
+"name": "Dip machine",
+"equipment": "machine",
+"primary": [
+"triceps"
+],
+"secondary": [
+"chest",
+"frontDelts"
+],
+"cues": "Sit tall. Push the handles down until your arms are straight.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "triceps"
+},
+{
+"key": "wrist_curl",
+"name": "Wrist curl",
+"equipment": "dumbbell",
+"primary": [
+"forearms"
+],
+"secondary": [],
+"cues": "Forearms on your thighs, palms up. Curl your wrists up, lower slowly. Builds wrist strength for punching.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "forearms"
+},
+{
+"key": "reverse_wrist_curl",
+"name": "Reverse wrist curl",
+"equipment": "dumbbell",
+"primary": [
+"forearms"
+],
+"secondary": [],
+"cues": "Palms down. Lift the backs of your hands up, lower slowly. Use a lighter weight.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "forearms"
+},
+{
+"key": "reverse_curl",
+"name": "Reverse curl",
+"equipment": "ezBar",
+"primary": [
+"forearms",
+"biceps"
+],
+"secondary": [],
+"cues": "Overhand grip. Curl up with your wrists straight.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "forearms"
+},
+{
+"key": "farmers_carry",
+"name": "Farmer's carry",
+"equipment": "dumbbell",
+"primary": [
+"forearms",
+"traps"
+],
+"secondary": [
+"abs",
+"obliques",
+"glutes",
+"quads",
+"calves"
+],
+"cues": "Heavy dumbbells at your sides. Walk tall with short quick steps. Do not let them swing.",
+"tracking": "weightDistance",
+"perSide": false,
+"category": "forearms"
+},
+{
+"key": "dead_hang",
+"name": "Dead hang",
+"equipment": "bodyweight",
+"primary": [
+"forearms"
+],
+"secondary": [
+"lats",
+"upperBack"
+],
+"cues": "Hang from a pull-up bar with straight arms. Hold as long as you can. Great for grip and tendons.",
+"tracking": "time",
+"perSide": false,
+"category": "forearms"
+},
+{
+"key": "plate_pinch",
+"name": "Plate pinch",
+"equipment": "plate",
+"primary": [
+"forearms"
+],
+"secondary": [],
+"cues": "Pinch two smooth plates together with your fingers and thumb. Hold for time.",
+"tracking": "time",
+"perSide": false,
+"category": "forearms"
+},
+{
+"key": "wrist_roller",
+"name": "Wrist roller",
+"equipment": "other",
+"primary": [
+"forearms"
+],
+"secondary": [
+"frontDelts"
+],
+"cues": "Arms out in front. Roll the weight up by turning your wrists, then roll it down slowly.",
+"tracking": "reps",
+"perSide": false,
+"category": "forearms"
+},
+{
+"key": "leg_press",
+"name": "Leg press",
+"equipment": "machine",
+"primary": [
+"quads",
+"glutes"
+],
+"secondary": [
+"hamstrings",
+"adductors",
+"calves"
+],
+"cues": "Feet shoulder width in the middle of the plate. Lower until your knees are at 90 degrees. Do not lock your knees.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "squat",
+"name": "Back squat",
+"equipment": "barbell",
+"primary": [
+"quads",
+"glutes"
+],
+"secondary": [
+"hamstrings",
+"adductors",
+"lowerBack",
+"abs"
+],
+"cues": "Bar on your upper back. Sit down between your heels, chest up, then drive up.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "front_squat",
+"name": "Front squat",
+"equipment": "barbell",
+"primary": [
+"quads"
+],
+"secondary": [
+"glutes",
+"abs",
+"upperBack"
+],
+"cues": "Bar on the front of your shoulders, elbows high. Squat straight down.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "goblet_squat",
+"name": "Goblet squat",
+"equipment": "dumbbell",
+"primary": [
+"quads",
+"glutes"
+],
+"secondary": [
+"adductors",
+"abs"
+],
+"cues": "Hold a dumbbell at your chest. Squat deep with your elbows inside your knees.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "hack_squat",
+"name": "Hack squat (machine)",
+"equipment": "machine",
+"primary": [
+"quads"
+],
+"secondary": [
+"glutes",
+"adductors"
+],
+"cues": "Back flat on the pad. Lower deep, drive through your whole foot.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "smith_squat",
+"name": "Squat (Smith machine)",
+"equipment": "smith",
+"primary": [
+"quads",
+"glutes"
+],
+"secondary": [
+"hamstrings",
+"adductors"
+],
+"cues": "Feet a little in front of the bar. Sit down and drive up.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "bulgarian_split_squat",
+"name": "Bulgarian split squat",
+"equipment": "dumbbell",
+"primary": [
+"quads",
+"glutes"
+],
+"secondary": [
+"adductors",
+"hamstrings"
+],
+"cues": "Back foot on a bench. Drop straight down until the front thigh is flat.",
+"tracking": "weightReps",
+"perSide": true,
+"category": "legs"
+},
+{
+"key": "walking_lunge",
+"name": "Walking lunge",
+"equipment": "dumbbell",
+"primary": [
+"quads",
+"glutes"
+],
+"secondary": [
+"hamstrings",
+"adductors",
+"calves"
+],
+"cues": "Long steps. Back knee almost touches the floor each step.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "leg_extension",
+"name": "Leg extension",
+"equipment": "machine",
+"primary": [
+"quads"
+],
+"secondary": [],
+"cues": "Pad on your lower shins. Straighten your legs fully, squeeze, lower slowly.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "lying_leg_curl",
+"name": "Lying leg curl",
+"equipment": "machine",
+"primary": [
+"hamstrings"
+],
+"secondary": [
+"calves"
+],
+"cues": "Hips pressed into the pad. Curl your heels to your glutes, lower slowly.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "seated_leg_curl",
+"name": "Seated leg curl",
+"equipment": "machine",
+"primary": [
+"hamstrings"
+],
+"secondary": [
+"calves"
+],
+"cues": "Lock the thigh pad down. Pull your heels under the seat, control the way back.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "romanian_deadlift",
+"name": "Romanian deadlift",
+"equipment": "barbell",
+"primary": [
+"hamstrings",
+"glutes"
+],
+"secondary": [
+"lowerBack",
+"forearms"
+],
+"cues": "Soft knees. Push your hips back and slide the bar down your thighs until you feel the stretch.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "db_romanian_deadlift",
+"name": "Dumbbell Romanian deadlift",
+"equipment": "dumbbell",
+"primary": [
+"hamstrings",
+"glutes"
+],
+"secondary": [
+"lowerBack",
+"forearms"
+],
+"cues": "Dumbbells in front of your thighs. Hinge at the hips with a flat back.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "hip_thrust_machine",
+"name": "Hip thrust (machine)",
+"equipment": "machine",
+"primary": [
+"glutes"
+],
+"secondary": [
+"hamstrings",
+"quads"
+],
+"cues": "Upper back on the pad. Drive your hips up until your body is flat, squeeze your glutes for a second.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "barbell_hip_thrust",
+"name": "Barbell hip thrust",
+"equipment": "barbell",
+"primary": [
+"glutes"
+],
+"secondary": [
+"hamstrings",
+"quads"
+],
+"cues": "Upper back on a bench, bar on your hips with a pad. Chin tucked, push your hips up.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "glute_bridge",
+"name": "Glute bridge",
+"equipment": "bodyweight",
+"primary": [
+"glutes"
+],
+"secondary": [
+"hamstrings"
+],
+"cues": "Lie on your back, feet flat. Push your hips up and squeeze.",
+"tracking": "reps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "hip_abduction_machine",
+"name": "Hip abduction (machine)",
+"equipment": "machine",
+"primary": [
+"abductors"
+],
+"secondary": [
+"glutes"
+],
+"cues": "Push your knees out against the pads. Hold for a second, return slowly.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "hip_adduction_machine",
+"name": "Hip adduction (machine)",
+"equipment": "machine",
+"primary": [
+"adductors"
+],
+"secondary": [],
+"cues": "Squeeze your knees together against the pads. Control the way out.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "calf_raises",
+"name": "Standing calf raise",
+"equipment": "machine",
+"primary": [
+"calves"
+],
+"secondary": [],
+"cues": "Balls of your feet on the edge. Rise as high as you can, pause, lower all the way down.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "seated_calf_raise",
+"name": "Seated calf raise",
+"equipment": "machine",
+"primary": [
+"calves"
+],
+"secondary": [],
+"cues": "Pad on your knees. Raise your heels high, stretch at the bottom.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "step_up",
+"name": "Step-up",
+"equipment": "dumbbell",
+"primary": [
+"quads",
+"glutes"
+],
+"secondary": [
+"hamstrings",
+"calves"
+],
+"cues": "Step onto a box with your whole foot. Push through the heel to stand up.",
+"tracking": "weightReps",
+"perSide": true,
+"category": "legs"
+},
+{
+"key": "cable_kickback",
+"name": "Cable glute kickback",
+"equipment": "cable",
+"primary": [
+"glutes"
+],
+"secondary": [
+"hamstrings"
+],
+"cues": "Ankle strap on. Kick your leg back and up, squeeze your glute.",
+"tracking": "weightReps",
+"perSide": true,
+"category": "legs"
+},
+{
+"key": "sumo_deadlift",
+"name": "Sumo deadlift",
+"equipment": "barbell",
+"primary": [
+"glutes",
+"adductors",
+"quads"
+],
+"secondary": [
+"hamstrings",
+"lowerBack",
+"traps"
+],
+"cues": "Wide stance, toes out, hands inside your knees. Push your knees out and stand up.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "nordic_curl",
+"name": "Nordic curl",
+"equipment": "bodyweight",
+"primary": [
+"hamstrings"
+],
+"secondary": [
+"glutes",
+"calves"
+],
+"cues": "Kneel with your ankles held. Lower your body forward as slowly as you can.",
+"tracking": "reps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "tibialis_raise",
+"name": "Tibialis raise",
+"equipment": "bodyweight",
+"primary": [
+"shins"
+],
+"secondary": [],
+"cues": "Lean your back on a wall, heels forward. Lift your toes up high.",
+"tracking": "reps",
+"perSide": false,
+"category": "legs"
+},
+{
+"key": "dragon_flag",
+"name": "Dragon flag",
+"equipment": "bench",
+"primary": [
+"abs"
+],
+"secondary": [
+"obliques",
+"hipFlexors",
+"lats"
+],
+"cues": "Hold the bench behind your head. Keep your body straight from shoulders to toes and lower it slowly.",
+"tracking": "reps",
+"perSide": false,
+"category": "core"
+},
+{
+"key": "plank",
+"name": "Plank",
+"equipment": "bodyweight",
+"primary": [
+"abs"
+],
+"secondary": [
+"obliques",
+"frontDelts"
+],
+"cues": "Forearms down, body straight. Squeeze your glutes and abs.",
+"tracking": "time",
+"perSide": false,
+"category": "core"
+},
+{
+"key": "side_plank",
+"name": "Side plank",
+"equipment": "bodyweight",
+"primary": [
+"obliques"
+],
+"secondary": [
+"abs",
+"abductors"
+],
+"cues": "On one forearm, hips high. Keep a straight line.",
+"tracking": "time",
+"perSide": true,
+"category": "core"
+},
+{
+"key": "hanging_leg_raise",
+"name": "Hanging leg raise",
+"equipment": "bodyweight",
+"primary": [
+"abs",
+"hipFlexors"
+],
+"secondary": [
+"obliques",
+"forearms"
+],
+"cues": "Hang from a bar. Raise your legs by curling your hips up, no swinging.",
+"tracking": "reps",
+"perSide": false,
+"category": "core"
+},
+{
+"key": "captains_chair",
+"name": "Knee raise (captain's chair)",
+"equipment": "bodyweight",
+"primary": [
+"abs",
+"hipFlexors"
+],
+"secondary": [
+"obliques"
+],
+"cues": "Back on the pad. Bring your knees to your chest and curl your hips.",
+"tracking": "reps",
+"perSide": false,
+"category": "core"
+},
+{
+"key": "cable_crunch",
+"name": "Cable crunch",
+"equipment": "cable",
+"primary": [
+"abs"
+],
+"secondary": [
+"obliques"
+],
+"cues": "Kneel, rope by your head. Crunch your ribs toward your hips.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "core"
+},
+{
+"key": "crunch",
+"name": "Crunch",
+"equipment": "bodyweight",
+"primary": [
+"abs"
+],
+"secondary": [],
+"cues": "Lift your shoulders off the floor by curling your ribs to your hips.",
+"tracking": "reps",
+"perSide": false,
+"category": "core"
+},
+{
+"key": "ab_wheel",
+"name": "Ab wheel rollout",
+"equipment": "other",
+"primary": [
+"abs"
+],
+"secondary": [
+"lats",
+"obliques",
+"frontDelts"
+],
+"cues": "From your knees, roll out as far as you can with a flat back, pull back in.",
+"tracking": "reps",
+"perSide": false,
+"category": "core"
+},
+{
+"key": "russian_twist",
+"name": "Russian twist",
+"equipment": "plate",
+"primary": [
+"obliques"
+],
+"secondary": [
+"abs",
+"hipFlexors"
+],
+"cues": "Lean back, feet up. Turn your shoulders side to side.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "core"
+},
+{
+"key": "cable_woodchopper",
+"name": "Cable woodchopper",
+"equipment": "cable",
+"primary": [
+"obliques"
+],
+"secondary": [
+"abs",
+"frontDelts",
+"glutes"
+],
+"cues": "Pull the handle across your body from high to low. Turn through your hips and back foot.",
+"tracking": "weightReps",
+"perSide": true,
+"category": "core"
+},
+{
+"key": "pallof_press",
+"name": "Pallof press",
+"equipment": "cable",
+"primary": [
+"obliques",
+"abs"
+],
+"secondary": [],
+"cues": "Stand side-on to the cable. Press the handle straight out and do not let it pull you round.",
+"tracking": "weightReps",
+"perSide": true,
+"category": "core"
+},
+{
+"key": "decline_situp",
+"name": "Decline sit-up",
+"equipment": "bench",
+"primary": [
+"abs"
+],
+"secondary": [
+"hipFlexors",
+"obliques"
+],
+"cues": "Feet hooked in. Curl up, then lower slowly.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "core"
+},
+{
+"key": "mountain_climber",
+"name": "Mountain climber",
+"equipment": "bodyweight",
+"primary": [
+"abs"
+],
+"secondary": [
+"hipFlexors",
+"quads",
+"frontDelts"
+],
+"cues": "Push-up position. Drive your knees to your chest fast.",
+"tracking": "time",
+"perSide": false,
+"category": "core"
+},
+{
+"key": "dead_bug",
+"name": "Dead bug",
+"equipment": "bodyweight",
+"primary": [
+"abs"
+],
+"secondary": [
+"hipFlexors"
+],
+"cues": "Lower back pressed down. Reach the opposite arm and leg out slowly.",
+"tracking": "reps",
+"perSide": false,
+"category": "core"
+},
+{
+"key": "med_ball_rotational_throw",
+"name": "Medicine ball rotational throw",
+"equipment": "medicineBall",
+"primary": [
+"obliques"
+],
+"secondary": [
+"abs",
+"frontDelts",
+"chest",
+"glutes"
+],
+"cues": "Stand side-on to a wall. Load your back hip, then turn and throw the ball hard into the wall. Same hip turn as a hook.",
+"tracking": "weightReps",
+"perSide": true,
+"category": "power"
+},
+{
+"key": "med_ball_slam",
+"name": "Medicine ball slam",
+"equipment": "medicineBall",
+"primary": [
+"abs",
+"lats"
+],
+"secondary": [
+"frontDelts",
+"triceps",
+"glutes"
+],
+"cues": "Lift the ball overhead on your toes, then slam it into the floor as hard as you can.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "power"
+},
+{
+"key": "med_ball_chest_pass",
+"name": "Medicine ball chest pass",
+"equipment": "medicineBall",
+"primary": [
+"chest",
+"triceps"
+],
+"secondary": [
+"frontDelts",
+"abs"
+],
+"cues": "Push the ball explosively from your chest into a wall, catch and repeat.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "power"
+},
+{
+"key": "box_jump",
+"name": "Box jump",
+"equipment": "box",
+"primary": [
+"quads",
+"glutes"
+],
+"secondary": [
+"calves",
+"hamstrings"
+],
+"cues": "Swing your arms and jump onto the box. Land softly, step down.",
+"tracking": "reps",
+"perSide": false,
+"category": "power"
+},
+{
+"key": "broad_jump",
+"name": "Broad jump",
+"equipment": "bodyweight",
+"primary": [
+"quads",
+"glutes"
+],
+"secondary": [
+"hamstrings",
+"calves"
+],
+"cues": "Jump forward as far as you can and stick the landing.",
+"tracking": "reps",
+"perSide": false,
+"category": "power"
+},
+{
+"key": "heavy_bag_power",
+"name": "Heavy bag power shots",
+"equipment": "bag",
+"primary": [
+"frontDelts",
+"chest",
+"obliques"
+],
+"secondary": [
+"triceps",
+"abs",
+"calves",
+"glutes"
+],
+"cues": "Hard single shots with full hip turn. Reset your stance between punches. Wrap your hands.",
+"tracking": "time",
+"perSide": false,
+"category": "power"
+},
+{
+"key": "shadow_boxing",
+"name": "Shadow boxing",
+"equipment": "bodyweight",
+"primary": [
+"frontDelts"
+],
+"secondary": [
+"obliques",
+"calves",
+"triceps"
+],
+"cues": "Stay light on your feet. Throw combos with full turns.",
+"tracking": "time",
+"perSide": false,
+"category": "power"
+},
+{
+"key": "kettlebell_swing",
+"name": "Kettlebell swing",
+"equipment": "kettlebell",
+"primary": [
+"glutes",
+"hamstrings"
+],
+"secondary": [
+"lowerBack",
+"forearms",
+"frontDelts",
+"abs"
+],
+"cues": "Hinge and hike the bell back, then snap your hips forward to swing it to chest height.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "power"
+},
+{
+"key": "landmine_press",
+"name": "Landmine press",
+"equipment": "barbell",
+"primary": [
+"frontDelts",
+"chest"
+],
+"secondary": [
+"triceps",
+"serratus",
+"obliques"
+],
+"cues": "Hold the end of the bar at your shoulder. Press up and forward.",
+"tracking": "weightReps",
+"perSide": true,
+"category": "power"
+},
+{
+"key": "landmine_rotation",
+"name": "Landmine rotation",
+"equipment": "barbell",
+"primary": [
+"obliques"
+],
+"secondary": [
+"abs",
+"frontDelts",
+"glutes"
+],
+"cues": "Arms straight, move the bar end from hip to hip by turning your torso.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "power"
+},
+{
+"key": "burpee",
+"name": "Burpee",
+"equipment": "bodyweight",
+"primary": [
+"quads",
+"chest"
+],
+"secondary": [
+"glutes",
+"triceps",
+"abs",
+"frontDelts"
+],
+"cues": "Drop, chest to the floor, jump the feet in and jump up.",
+"tracking": "reps",
+"perSide": false,
+"category": "power"
+},
+{
+"key": "jump_rope",
+"name": "Jump rope",
+"equipment": "other",
+"primary": [
+"calves"
+],
+"secondary": [
+"shins",
+"frontDelts",
+"forearms"
+],
+"cues": "Small fast jumps on the balls of your feet.",
+"tracking": "time",
+"perSide": false,
+"category": "power"
+},
+{
+"key": "sled_push",
+"name": "Sled push",
+"equipment": "other",
+"primary": [
+"quads",
+"glutes"
+],
+"secondary": [
+"calves",
+"hamstrings",
+"frontDelts"
+],
+"cues": "Low body angle, arms locked. Drive with short powerful steps.",
+"tracking": "weightDistance",
+"perSide": false,
+"category": "power"
+},
+{
+"key": "battle_ropes",
+"name": "Battle ropes",
+"equipment": "other",
+"primary": [
+"frontDelts"
+],
+"secondary": [
+"abs",
+"forearms",
+"biceps"
+],
+"cues": "Athletic stance. Make fast waves with both arms.",
+"tracking": "time",
+"perSide": false,
+"category": "power"
+},
+{
+"key": "power_clean",
+"name": "Power clean",
+"equipment": "barbell",
+"primary": [
+"traps",
+"glutes",
+"hamstrings",
+"quads"
+],
+"secondary": [
+"upperBack",
+"forearms",
+"calves"
+],
+"cues": "Pull from the floor, jump and shrug, then catch the bar on your shoulders.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "power"
+},
+{
+"key": "neck_flexion",
+"name": "Neck flexion",
+"equipment": "plate",
+"primary": [
+"neck"
+],
+"secondary": [],
+"cues": "Lie face up on a bench, head off the end, light plate on your forehead. Nod your chin to your chest.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "neck"
+},
+{
+"key": "neck_extension",
+"name": "Neck extension",
+"equipment": "plate",
+"primary": [
+"neck"
+],
+"secondary": [
+"traps"
+],
+"cues": "Lie face down, head off the end, light plate on the back of your head. Lift your head up.",
+"tracking": "weightReps",
+"perSide": false,
+"category": "neck"
+}
+]

@@ -1,0 +1,186 @@
+import { Settings, Play, Check, Scale, ChevronRight, Flame, Dumbbell, Moon } from 'lucide-preact'
+import { useDB, startWorkout, plansForDay, getDB } from '../store'
+import { push, openWorkout } from '../nav'
+import { BodyPair, Thumb } from '../components/Body'
+import { WEEKDAYS, WEEKDAYS_LONG, MONTHS, startOfDay, startOfWeek, DAY, fmtDay, fmtDuration, plural } from '../lib/util'
+import { planMinutes, sessionStats } from '../lib/stats'
+import { confirm } from '../components/ui'
+import { openLogWeight } from './Progress'
+import type { Muscle, Plan } from '../types'
+
+export function planMuscles(p: Plan, exs: Map<string, { primary: Muscle[]; secondary: Muscle[] }>) {
+  const pr = new Set<Muscle>(), se = new Set<Muscle>()
+  for (const it of p.items) { const e = exs.get(it.exId); if (!e) continue; e.primary.forEach((m) => pr.add(m)); e.secondary.forEach((m) => se.add(m)) }
+  return { primary: [...pr], secondary: [...se].filter((m) => !pr.has(m)) }
+}
+
+export async function startPlan(planId?: string) {
+  if (getDB().active) {
+    const ok = await confirm({ title: 'Start a new workout?', text: 'You have a workout going. Starting a new one throws that one away.', ok: 'Start new workout', danger: true })
+    if (!ok) return
+  }
+  startWorkout(planId); openWorkout(true)
+}
+
+export function Today() {
+  const plans = useDB((d) => d.plans)
+  const exercises = useDB((d) => d.exercises)
+  const sessions = useDB((d) => d.sessions)
+  const active = useDB((d) => d.active)
+  const weighs = useDB((d) => d.weighs)
+  const exMap = new Map(exercises.map((e) => [e.id, e]))
+  const now = new Date(), day = now.getDay()
+  const todays = plansForDay(day)
+  const daily = plans.filter((p) => p.daily && p.days.includes(day))
+  const today0 = startOfDay(Date.now())
+  const doneToday = (id: string) => sessions.some((s) => s.planId === id && s.start >= today0)
+  const hour = now.getHours()
+  const hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+  const lastWeigh = weighs[0]
+  const needWeigh = !lastWeigh || Date.now() - lastWeigh.date > 30 * DAY
+  const wk = startOfWeek(Date.now())
+
+  return (
+    <>
+      <div class="topbar">
+        <div class="label">{WEEKDAYS_LONG[day]}, {MONTHS[now.getMonth()]} {now.getDate()}</div>
+        <button class="icon-btn" aria-label="Settings" onClick={() => push({ name: 'settings' })}><Settings /></button>
+      </div>
+      <div class="big-title">{hello}</div>
+
+      {active && (
+        <button class="card row tap" style={{ borderColor: 'rgba(255,90,54,.45)', background: 'linear-gradient(180deg,#2a1a16,#1b1b20)', marginBottom: 14 }} onClick={() => openWorkout(true)}>
+          <div class="icon-btn accent"><Play /></div>
+          <div class="grow"><div class="t">{active.name} is going</div><div class="s">Tap to go back to your workout</div></div>
+          <ChevronRight class="chev" />
+        </button>
+      )}
+
+      {todays.length === 0 ? (
+        <div class="card" style={{ padding: 20 }}>
+          <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+            <div class="icon-btn" style={{ width: 54, height: 54 }}><Moon /></div>
+            <div><div style={{ fontSize: 22, fontWeight: 750 }}>Rest day</div><div class="sub" style={{ marginTop: 3, fontSize: 15.5 }}>Nothing planned today. Recover and eat well.</div></div>
+          </div>
+        </div>
+      ) : todays.map((p) => {
+        const m = planMuscles(p, exMap); const done = doneToday(p.id)
+        return (
+          <div key={p.id} class="card" style={{ padding: 0, overflow: 'hidden', marginBottom: 14 }}>
+            <div style={{ background: 'radial-gradient(120% 90% at 50% 10%, rgba(255,90,54,.16), transparent 60%)', padding: '18px 36px 4px' }}>
+              <BodyPair primary={m.primary} secondary={m.secondary} />
+            </div>
+            <div style={{ padding: '6px 18px 18px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span class="badge">Today</span>{done && <span class="badge green">Done</span>}
+              </div>
+              <div style={{ fontSize: 28, fontWeight: 800, marginTop: 8, letterSpacing: '-.01em' }}>{p.name}</div>
+              <div class="sub" style={{ fontSize: 16, marginTop: 3 }}>{p.focus}</div>
+              <div class="muted" style={{ fontSize: 15, marginTop: 6, fontWeight: 600 }}>{plural(p.items.length, 'exercise')} · about {planMinutes(p.items)} min</div>
+              <div class="spacer-v" />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 10 }}>
+                <button class="btn primary" onClick={() => startPlan(p.id)}><Play />{done ? 'Train again' : 'Start workout'}</button>
+                <button class="btn secondary inline" onClick={() => push({ name: 'plan', id: p.id })}>View</button>
+              </div>
+            </div>
+          </div>
+        )
+      })}
+
+      {daily.map((p) => {
+        const m = planMuscles(p, exMap); const done = doneToday(p.id)
+        return (
+          <div key={p.id} class="card row" style={{ padding: '14px 14px 14px 16px', marginBottom: 14 }}>
+            <Thumb primary={m.primary} secondary={m.secondary} pair />
+            <div class="grow">
+              <div class="t">{p.name}</div>
+              <div class="s">{done ? 'Done today' : p.items.map((i) => exMap.get(i.exId)?.name).filter(Boolean).join(' and ')}</div>
+            </div>
+            {done ? <div class="icon-btn" style={{ color: 'var(--green)' }}><Check /></div>
+              : <button class="pill-btn accent" onClick={() => startPlan(p.id)}><Play />Start</button>}
+          </div>
+        )
+      })}
+
+      {todays.length === 0 && <OtherPlans />}
+
+      {needWeigh && (
+        <div class="card row" style={{ marginBottom: 14 }}>
+          <div class="icon-btn" style={{ color: 'var(--accent2)' }}><Scale /></div>
+          <div class="grow"><div class="t">Time to weigh in</div><div class="s">{lastWeigh ? 'It has been a month since your last weigh-in.' : 'Log your weight once a month to track your goal.'}</div></div>
+          <button class="pill-btn" onClick={() => openLogWeight()}>Log</button>
+        </div>
+      )}
+
+      <div class="section">
+        <div class="section-head"><div class="section-title">This week</div></div>
+        <div class="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4, padding: '14px 8px' }}>
+          {[1, 2, 3, 4, 5, 6, 0].map((d, i) => {
+            const t = wk + i * DAY
+            const trained = sessions.some((s) => s.start >= t && s.start < t + DAY && !plans.find((p) => p.id === s.planId)?.daily)
+            const pl = plansForDay(d)[0]
+            const isToday = d === day
+            return (
+              <div key={d} style={{ textAlign: 'center' }}>
+                <div style={{ fontSize: 12.5, fontWeight: 700, color: isToday ? 'var(--accent)' : 'var(--sub)' }}>{WEEKDAYS[d]}</div>
+                <div style={{ width: 38, height: 38, margin: '7px auto 6px', borderRadius: 19, display: 'grid', placeItems: 'center',
+                  background: trained ? 'var(--accent)' : isToday ? 'rgba(255,90,54,.14)' : 'var(--raised)',
+                  border: isToday && !trained ? '1.5px solid rgba(255,90,54,.7)' : '1px solid rgba(255,255,255,.08)' }}>
+                  {trained ? <Check style={{ width: 19, height: 19 }} /> : <span class="num" style={{ fontSize: 15, fontWeight: 700 }}>{new Date(t).getDate()}</span>}
+                </div>
+                <div class="ellipsis" style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)' }}>{pl ? pl.name.split(/[ ,]/)[0] : 'Rest'}</div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Recent workouts</div>
+          {sessions.length > 3 && <button class="section-link" onClick={() => push({ name: 'history' })}>See all</button>}
+        </div>
+        {sessions.length === 0 ? (
+          <div class="card empty"><Dumbbell /><div>Your finished workouts show up here.</div></div>
+        ) : (
+          <div class="list">
+            {sessions.slice(0, 3).map((s) => {
+              const st = sessionStats(s)
+              return (
+                <button key={s.id} class="row tap" onClick={() => push({ name: 'session', id: s.id })}>
+                  <div class="icon-btn" style={{ color: 'var(--accent)' }}><Flame /></div>
+                  <div class="grow"><div class="t ellipsis">{s.name}</div><div class="s">{fmtDay(s.start)} · {fmtDuration(st.duration)} · {plural(st.sets, 'set')}</div></div>
+                  <ChevronRight class="chev" />
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </>
+  )
+}
+
+function OtherPlans() {
+  const plans = useDB((d) => d.plans).filter((p) => !p.daily)
+  const exercises = useDB((d) => d.exercises)
+  const exMap = new Map(exercises.map((e) => [e.id, e]))
+  if (!plans.length) return null
+  return (
+    <div class="section" style={{ marginTop: 18 }}>
+      <div class="section-head"><div class="section-title">Train anyway</div></div>
+      <div class="list">
+        {plans.map((p) => {
+          const m = planMuscles(p, exMap)
+          return (
+            <div key={p.id} class="row">
+              <Thumb primary={m.primary} secondary={m.secondary} pair />
+              <div class="grow"><div class="t">{p.name}</div><div class="s">{plural(p.items.length, 'exercise')} · about {planMinutes(p.items)} min</div></div>
+              <button class="pill-btn accent" onClick={() => startPlan(p.id)}><Play />Start</button>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
