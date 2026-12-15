@@ -9,4 +9,12 @@ loadDB().then(() => {
   render(<App />, document.getElementById('app')!)
   document.getElementById('boot')?.remove()
 })
-registerSW({ immediate: true })
+registerSW({
+  immediate: true,
+  // Home screen apps on iPhone often wake from the background instead of starting fresh,
+  // so look for a new version each time the app comes back to the front.
+  onRegisteredSW(_url, reg) {
+    if (!reg) return
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}) })
+  },
+})

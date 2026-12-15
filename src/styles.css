@@ -5,7 +5,7 @@
   --green: #3ddc84; --red: #ff5b52; --gold: #ffc74d;
   --r-lg: 22px; --r-md: 16px; --r-sm: 12px;
   --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
-  --tabh: 64px;
+  --tabh: 64px; --tabb: max(calc(var(--sb) - 14px), 10px);
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --num: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color-scheme: dark;
@@ -22,7 +22,7 @@ img { -webkit-user-drag: none; user-select: none; }
 
 /* ---------- screens and navigation ---------- */
 .screen { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
-  padding: calc(var(--st) + 8px) 18px calc(var(--tabh) + var(--sb) + 28px); background: var(--bg); overscroll-behavior: contain; }
+  padding: calc(var(--st) + 8px) 18px calc(var(--tabh) + var(--tabb) + 28px); background: var(--bg); overscroll-behavior: contain; }
 .screen.no-tabs { padding-bottom: calc(var(--sb) + 28px); }
 .screen.push-in { animation: pushIn .32s cubic-bezier(.2,.8,.2,1) both; box-shadow: -12px 0 30px rgba(0,0,0,.4); }
 .screen.fade-in { animation: fadeIn .22s ease both; }
@@ -37,7 +37,7 @@ img { -webkit-user-drag: none; user-select: none; }
 .back svg { width: 22px; height: 22px; }
 
 /* ---------- tab bar ---------- */
-.tabbar { position: absolute; left: 12px; right: 12px; bottom: calc(var(--sb) + 8px); height: var(--tabh); z-index: 30;
+.tabbar { position: absolute; left: 12px; right: 12px; bottom: var(--tabb); height: var(--tabh); z-index: 30;
   display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; border-radius: 26px;
   background: #1c1c21;
   border: 1px solid rgba(255,255,255,.1); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
@@ -203,8 +203,8 @@ textarea.input { height: 110px; padding: 13px 16px; resize: none; line-height: 1
 /* ---------- app shell ---------- */
 .app, .tab-stack { position: absolute; inset: 0; }
 .screen.under { visibility: hidden; }
-.has-mini .screen { padding-bottom: calc(var(--tabh) + var(--sb) + 104px); }
-.mini-bar { position: absolute; left: 12px; right: 12px; bottom: calc(var(--sb) + var(--tabh) + 16px); z-index: 29; height: 68px;
+.has-mini .screen { padding-bottom: calc(var(--tabh) + var(--tabb) + 104px); }
+.mini-bar { position: absolute; left: 12px; right: 12px; bottom: calc(var(--tabb) + var(--tabh) + 8px); z-index: 29; height: 68px;
   display: flex; align-items: center; gap: 12px; padding: 0 10px 0 12px; border-radius: 22px;
   background: #2a1d1a;
   border: 1px solid rgba(255,90,54,.4); box-shadow: 0 10px 30px rgba(0,0,0,.45); animation: fadeIn .25s ease both; }
