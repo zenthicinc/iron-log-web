@@ -9,6 +9,7 @@
 </style></head><body>
 <iframe id="f" src="../"></iframe>
 <div id="bar"><button id="seed">seed</button><button id="wipe">wipe</button></div>
+<pre id="errs" style="position:fixed;left:450px;top:80px;width:60px;font-size:9px;white-space:pre-wrap;color:#f88"></pre>
 <script>
 const f = document.getElementById('f')
 const st = new URLSearchParams(location.search)
@@ -20,7 +21,14 @@ function inset() {
     d.head.appendChild(s)
   } catch (e) {}
 }
-f.addEventListener('load', () => { inset(); setInterval(inset, 300) })
+function hook() { try { const w = f.contentWindow; if (w.__hooked) return; w.__hooked = 1
+  const out = (m) => { document.getElementById('errs').textContent += m + '\n'; document.title = 'ERR ' + m.slice(0, 200) }
+  const ce = w.console.error.bind(w.console); w.console.error = (...a) => { out('E ' + a.map(String).join(' ')); ce(...a) }
+  const cw = w.console.warn.bind(w.console); w.console.warn = (...a) => { out('W ' + a.map(String).join(' ')); cw(...a) }
+  w.addEventListener('error', (e) => out('X ' + e.message))
+  w.addEventListener('unhandledrejection', (e) => out('R ' + (e.reason && e.reason.message || e.reason)))
+} catch (e) {} }
+f.addEventListener('load', () => { inset(); hook(); setInterval(() => { inset(); hook() }, 300) })
 function idb() { return new Promise((res, rej) => { const r = indexedDB.open('ironlog', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) }) }
 async function get(k) { const db = await idb(); return new Promise((res) => { const r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => res(r.result) }) }
 async function put(obj) { const db = await idb(); return new Promise((res) => { const tx = db.transaction('kv', 'readwrite'); for (const k in obj) tx.objectStore('kv').put(obj[k], k); tx.oncomplete = res }) }
