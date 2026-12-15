@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'preact/hooks'
-import type { DB, Exercise, Plan, Session, SessionExercise, SetEntry, Settings, Weigh } from './types'
-import { CATALOG, seedPlans } from './data/seed'
+import type { DB, Exercise, Plan, Session, SessionExercise, SetEntry, Settings, Weigh, WeekEdit } from './types'
+import { CATALOG, seedPlans, FOREARMS, FOREARMS_NAME, FOREARMS_FOCUS, item } from './data/seed'
 import { idbGetAll, idbPut } from './lib/idb'
 import { uid } from './lib/util'
 import { bestsFor, type Bests, e1rm } from './lib/stats'
 
 const KEYS: (keyof DB)[] = ['exercises', 'deletedKeys', 'plans', 'sessions', 'active', 'rest', 'weighs', 'settings', 'seeded']
-export const DEFAULT_SETTINGS: Settings = { unit: 'kg', startKg: 51, goalKg: 65, keepAwake: true, sound: true, workoutView: 'focus', swap: null }
+export const DEFAULT_SETTINGS: Settings = { unit: 'kg', startKg: 51, goalKg: 65, keepAwake: true, sound: true, workoutView: 'focus', swap: null, week: null, done: [] }
 
 let db: DB = {
   exercises: [], deletedKeys: [], plans: [], sessions: [], active: null, rest: null, weighs: [],
@@ -45,6 +45,7 @@ export async function loadDB() {
     next.exercises = CATALOG.map((e) => ({ ...e }))
     next.plans = seedPlans()
     next.seeded = 1
+    next.settings = { ...next.settings, done: [...next.settings.done, THU_FOREARMS] }
     db = next
     KEYS.forEach((k) => dirty.add(k))
     await flush()
@@ -53,10 +54,32 @@ export async function loadDB() {
     const have = new Set(next.exercises.map((e) => e.id)), gone = new Set(next.deletedKeys)
     const fresh = CATALOG.filter((e) => !have.has(e.id) && !gone.has(e.id))
     if (fresh.length) { next.exercises = [...next.exercises, ...fresh]; dirty.add('exercises') }
+    if (!next.settings.done.includes(THU_FOREARMS)) {
+      next.plans = forearmThursday(next.plans)
+      next.settings = { ...next.settings, done: [...next.settings.done, THU_FOREARMS] }
+      dirty.add('plans'); dirty.add('settings')
+    }
     db = next
   }
   try { await navigator.storage?.persist?.() } catch { /* not supported */ }
   listeners.forEach((l) => l())
+}
+
+/**
+ * You asked for Thursday to be a short, heavy forearm and wrist day for boxing.
+ * Runs once. Changes only the plan on Thursday, keeps any weights you already set,
+ * and never touches finished workouts.
+ */
+const THU_FOREARMS = 'thu-forearms-1'
+function forearmThursday(plans: Plan[]): Plan[] {
+  const thu = plans.filter((p) => !p.daily && p.days.includes(4))
+  if (thu.length !== 1) return plans
+  const old = thu[0]
+  const items = FOREARMS.map(item).map((it) => {
+    const had = old.items.find((x) => x.exId === it.exId)
+    return had && had.kg > 0 ? { ...it, kg: had.kg } : it
+  })
+  return plans.map((p) => (p.id === old.id ? { ...p, name: FOREARMS_NAME, focus: FOREARMS_FOCUS, items } : p))
 }
 
 export function useDB<T>(sel: (d: DB) => T): T {
@@ -84,10 +107,27 @@ export function plansForDay(day: number) { return db.plans.filter((p) => !p.dail
 
 const DAY_MS = 86400000
 const dayStart = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime() }
+export const weekStart = (t = Date.now()) => { const d0 = dayStart(t); return d0 - ((new Date(d0).getDay() + 6) % 7) * DAY_MS }
+/** Monday first: 1, 2, 3, 4, 5, 6, 0 */
+export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]
+
+/** This week's changes, or null when the week runs as planned. */
+export function weekEdit(): WeekEdit | null {
+  const w = db.settings.week
+  return w && w.start === weekStart() ? w : null
+}
+
+/** What is planned on a weekday this week, after any changes to the week. */
+export function plansOn(day: number): Plan[] {
+  const w = weekEdit()
+  if (w && w.days[day]) return w.days[day].map((id) => db.plans.find((p) => p.id === id)).filter((p): p is Plan => !!p)
+  return plansForDay(day)
+}
+export const isSkipped = (day: number) => !!weekEdit()?.skipped.includes(day)
 
 /** Today's main workouts, after any switch made today. */
 export function todaysPlans(): { plans: Plan[]; swapped: boolean; planned: Plan[] } {
-  const now = Date.now(), planned = plansForDay(new Date(now).getDay())
+  const now = Date.now(), planned = plansOn(new Date(now).getDay())
   const sw = db.settings.swap
   if (sw && sw.day === dayStart(now)) {
     if (sw.planId === 'rest') return { plans: [], swapped: true, planned }
@@ -102,18 +142,19 @@ export function swapToday(planId: string | null) {
   updateSettings({ swap: planId ? { day: dayStart(Date.now()), planId } : null })
 }
 
+const trainedOn = (t: number) => db.sessions.some((s) => s.start >= t && s.start < t + DAY_MS)
+
 /**
  * Workouts planned earlier this week (from Monday) that were not done.
  * A plan counts as done if it was trained on its day or any day after it.
  */
 export function missedThisWeek(): { plan: Plan; day: number }[] {
   const today0 = dayStart(Date.now())
-  const wd = new Date(today0).getDay()
-  const monday = today0 - ((wd + 6) % 7) * DAY_MS
   const out: { plan: Plan; day: number }[] = []
-  for (let t = monday; t < today0; t += DAY_MS) {
+  for (let t = weekStart(); t < today0; t += DAY_MS) {
     const d = new Date(t).getDay()
-    for (const p of plansForDay(d)) {
+    if (isSkipped(d)) continue
+    for (const p of plansOn(d)) {
       const done = db.sessions.some((s) => s.start >= t && (s.planId === p.id || (s.start < t + DAY_MS && !s.planId)))
       if (!done && !out.some((x) => x.plan.id === p.id)) out.push({ plan: p, day: d })
     }
@@ -122,6 +163,51 @@ export function missedThisWeek(): { plan: Plan; day: number }[] {
   const todays = new Set(todaysPlans().plans.map((p) => p.id))
   return out.filter((x) => !todays.has(x.plan.id)).reverse()
 }
+
+/** Ways to catch up on a missed workout, with what each one does to the rest of the week. */
+export interface CatchUp { days: Record<number, string[]>; dropped: Plan | null; droppedDay: number; firstDay: number }
+function catchUp(missed: Plan, stopAtExtra: boolean): CatchUp | null {
+  // Start today, or tomorrow if you already trained today.
+  const t0 = dayStart(Date.now())
+  const from = trainedOn(t0) ? t0 + DAY_MS : t0
+  const days: number[] = []
+  for (let t = from; t < weekStart() + 7 * DAY_MS; t += DAY_MS) days.push(new Date(t).getDay())
+  if (!days.length) return null
+  const ids = (d: number) => plansOn(d).map((p) => p.id)
+  // The "extra" day is the one you can most easily drop: a plan that only comes once a week.
+  let end = days.length - 1
+  if (stopAtExtra) {
+    const once = (d: number) => { const p = plansOn(d); return p.length === 1 && p[0].id !== missed.id && p[0].days.length === 1 }
+    const i = days.findIndex(once)
+    if (i < 0 || i === end) return null
+    end = i
+  }
+  const out: Record<number, string[]> = {}
+  let carry = [missed.id]
+  for (let i = 0; i <= end; i++) { const was = ids(days[i]); out[days[i]] = carry; carry = was }
+  const droppedId = carry[0]
+  return { days: out, dropped: droppedId ? db.plans.find((p) => p.id === droppedId) ?? null : null, droppedDay: days[end], firstDay: days[0] }
+}
+export const moveWeekPlan = (missed: Plan) => catchUp(missed, false)
+export const dropExtraPlan = (missed: Plan) => catchUp(missed, true)
+
+function editWeek(f: (w: WeekEdit) => WeekEdit, clearSwap = false) {
+  const w = weekEdit() ?? { start: weekStart(), days: {}, skipped: [] }
+  const week = f({ ...w, days: { ...w.days }, skipped: [...w.skipped] })
+  updateSettings(clearSwap ? { week, swap: null } : { week })
+}
+/** Apply a catch-up plan. The missed day stops counting as missed. */
+export function applyCatchUp(c: CatchUp, missedDay: number) {
+  // A switch you made for today only goes away if the new plan changes today.
+  const today = new Date().getDay()
+  editWeek((w) => ({ ...w, days: { ...w.days, ...c.days }, skipped: w.skipped.includes(missedDay) ? w.skipped : [...w.skipped, missedDay] }), today in c.days)
+}
+/** Leave a missed workout. It stops showing as missed. */
+export function skipMissed(day: number) {
+  editWeek((w) => ({ ...w, skipped: w.skipped.includes(day) ? w.skipped : [...w.skipped, day] }))
+}
+/** Put this week back to your normal plan. Finished workouts stay. */
+export function resetWeek() { updateSettings({ week: null }) }
 
 /* ---------- settings ---------- */
 export const updateSettings = (p: Partial<Settings>) => set({ settings: { ...db.settings, ...p } })

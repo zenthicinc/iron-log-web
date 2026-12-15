@@ -8,7 +8,7 @@ export const CATALOG: Exercise[] = (catalog as any[]).map((c) => ({
 }))
 
 type Row = [key: string, sets: number, repMin: number, repMax: number, kg?: number, rest?: number, opts?: { s?: number; m?: number; note?: string }]
-const item = ([exId, sets, repMin, repMax, kg = 0, rest = 90, o = {}]: Row): PlanItem => ({
+export const item = ([exId, sets, repMin, repMax, kg = 0, rest = 90, o = {}]: Row): PlanItem => ({
   id: uid(), exId, sets, repMin, repMax, kg, rest, seconds: o.s ?? 0, meters: o.m ?? 0, note: o.note ?? '',
 })
 
@@ -37,19 +37,13 @@ const LEGS: Row[] = [
   ['leg_extension', 3, 12, 15, 20],
   ['calf_raises', 3, 12, 15, 0, 60],
 ]
-// Thursday: what the other days miss. Power, heavy abs, lower back, forearms and grip, shins.
-const EXTRAS: Row[] = [
-  ['med_ball_rotational_throw', 3, 6, 6, 0, 90, { note: '6 each side, throw hard' }],
-  ['cable_crunch', 3, 10, 15, 30, 75, { note: 'Go heavy' }],
-  ['hanging_leg_raise', 3, 10, 12, 0, 75],
-  ['cable_woodchopper', 3, 10, 10, 15, 60, { note: '10 each side' }],
-  ['back_extension', 3, 10, 12, 10, 90, { note: 'Hold a plate to your chest' }],
-  ['wrist_curl', 3, 15, 15, 10, 60],
-  ['reverse_wrist_curl', 3, 15, 15, 5, 60],
-  ['farmers_carry', 3, 1, 1, 20, 90, { m: 40, note: 'Weight is per hand' }],
-  ['dead_hang', 2, 1, 1, 0, 90, { s: 30, note: 'Hold as long as you can' }],
-  ['tibialis_raise', 2, 15, 20, 0, 60],
+// Thursday: short and heavy forearm and wrist work for boxing.
+export const FOREARMS: Row[] = [
+  ['wrist_curl', 4, 8, 12, 10, 90, { note: 'Go heavy. Lower slowly' }],
+  ['reverse_wrist_curl', 3, 10, 12, 5, 90, { note: 'Keep your wrists strong, no swinging' }],
+  ['dead_hang', 3, 1, 1, 0, 90, { s: 45, note: 'Hang as long as you can' }],
 ]
+export const FOREARMS_NAME = 'Forearms', FOREARMS_FOCUS = 'Wrist and grip strength for boxing'
 const DAILY: Row[] = [
   ['dragon_flag', 1, 15, 15, 0, 60],
   ['back_extension', 1, 15, 15, 0, 60],
@@ -62,7 +56,7 @@ export function seedPlans(): Plan[] {
     p('Push', 'Chest, shoulders, triceps', [1, 5], PUSH),
     p('Pull', 'Back, rear delts, biceps', [2, 6], PULL),
     p('Legs', 'Quads, hamstrings, glutes, calves', [3, 0], LEGS),
-    p('Core, grip and power', 'Abs, lower back, forearms, power', [4], EXTRAS),
+    p(FOREARMS_NAME, FOREARMS_FOCUS, [4], FOREARMS),
     p('Daily core', 'Dragon flags and back extensions', [0, 1, 2, 3, 4, 5, 6], DAILY, true),
   ]
 }

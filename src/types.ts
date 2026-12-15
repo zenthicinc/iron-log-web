@@ -90,7 +90,13 @@ export interface Settings {
   workoutView: 'focus' | 'list'
   /** Today's workout picked by hand, kept only for that day. planId 'rest' means a rest day. */
   swap: { day: number; planId: string } | null
+  /** Changes to this week only (start = Monday 00:00). days: weekday to plan ids, skipped: weekdays not to count as missed. */
+  week: WeekEdit | null
+  /** One-time data updates already applied, so they never run twice. */
+  done: string[]
 }
+
+export interface WeekEdit { start: number; days: Record<number, string[]>; skipped: number[] }
 
 export interface Rest { endsAt: number; total: number; label: string }
 

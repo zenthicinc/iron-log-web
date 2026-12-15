@@ -70,7 +70,7 @@ export function Workout({ closing }: { closing?: boolean }) {
   const nxt = nextSet(s)
 
   return (
-    <div class={'workout' + (closing ? ' closing' : '')} onPointerDown={unlockAudio}>
+    <div class={'workout' + (focus ? ' is-focus' : '') + (closing ? ' closing' : '')} onPointerDown={unlockAudio}>
       <div class="wk-top">
         <button class="icon-btn" aria-label="Hide workout" onClick={() => openWorkout(false)}><ChevronDown /></button>
         <button class="wk-title" onClick={() => openMenu(setReorder)}>
@@ -82,7 +82,7 @@ export function Workout({ closing }: { closing?: boolean }) {
         <button class="pill-btn accent" onClick={() => finish(s)}>Finish</button>
       </div>
       <div class="wk-progress"><div class="progress" style={{ height: 6 }}><i style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>
-        <div class="sub" style={{ fontSize: 13, fontWeight: 650, marginTop: 6 }}>{done} of {plural(total, 'set')} done</div>
+        {!focus && <div class="sub" style={{ fontSize: 13, fontWeight: 650, marginTop: 6 }}>{done} of {plural(total, 'set')} done</div>}
       </div>
 
       {focus && rest && peek && <RestStrip rest={rest} onOpen={() => setPeek(false)} />}
@@ -131,29 +131,16 @@ function RestPanel({ rest }: { rest: { endsAt: number; total: number; label: str
   const now = useNow(250)
   const left = Math.max(0, (rest.endsAt - now) / 1000)
   const frac = Math.min(1, left / Math.max(1, rest.total))
-  const R = 54, C = 2 * Math.PI * R
   return (
-    <div class="card rest-card">
-      <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-        <div style={{ position: 'relative', width: 124, height: 124, flex: 'none' }}>
-          <svg viewBox="0 0 124 124" width="124" height="124" style={{ transform: 'rotate(-90deg)' }}>
-            <circle cx="62" cy="62" r={R} fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10" />
-            <circle cx="62" cy="62" r={R} fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round"
-              stroke-dasharray={C} stroke-dashoffset={C * (1 - frac)} style={{ transition: 'stroke-dashoffset .5s linear' }} />
-            <defs><linearGradient id="rg"><stop offset="0" stop-color="#ff9a6b" /><stop offset="1" stop-color="#ff5a36" /></linearGradient></defs>
-          </svg>
-          <div class="num" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: 32, fontWeight: 800 }}>{fmtClock(Math.ceil(left))}</div>
-        </div>
-        <div style={{ minWidth: 0 }}>
-          <div class="label" style={{ color: 'var(--accent2)' }}>Rest</div>
-          <div style={{ fontSize: 17, fontWeight: 700, marginTop: 4 }}>Breathe and recover</div>
-          {rest.label && <div class="sub" style={{ fontSize: 15, marginTop: 4, lineHeight: 1.3 }}>Next: {rest.label}</div>}
-        </div>
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1.3fr', gap: 8, marginTop: 16 }}>
-        <button class="btn secondary small" aria-label="Take 15 seconds off" onClick={() => changeRest(-15)}><Minus />15 s</button>
-        <button class="btn secondary small" aria-label="Add 15 seconds" onClick={() => changeRest(15)}><Plus />15 s</button>
-        <button class="btn tinted small" onClick={skipRest}><SkipForward />Skip rest</button>
+    <div class="rest-card">
+      <div class="rc-top"><span class="rc-kick">Rest</span><span class="rc-hint">{left <= 10 ? 'Get ready' : 'Breathe'}</span></div>
+      <div class="rc-time num">{fmtClock(Math.ceil(left))}</div>
+      <div class="rc-bar"><i style={{ width: `${frac * 100}%` }} /></div>
+      {rest.label && <div class="rc-next ellipsis">Next: {rest.label}</div>}
+      <div class="rc-adj">
+        <button class="ro-btn" aria-label="Take 15 seconds off" onClick={() => changeRest(-15)}><Minus />15 s</button>
+        <button class="ro-btn" aria-label="Add 15 seconds" onClick={() => changeRest(15)}><Plus />15 s</button>
+        <button class="ro-btn go" onClick={skipRest}><SkipForward />Skip</button>
       </div>
     </div>
   )

@@ -7,7 +7,7 @@ import { Back, Switch, MiniStep, SheetFrame, openSheet, closeSheet, confirm, toa
 import { planMinutes } from '../lib/stats'
 import { planToCode, codeToPlan } from '../lib/share'
 import { fmtW, showW, stepW, unit } from '../lib/units'
-import { fmtClock, plural, WEEKDAYS, uid } from '../lib/util'
+import { fmtClock, plural, WEEKDAYS, WEEKDAYS_LONG, uid } from '../lib/util'
 import { planMuscles, startPlan } from './Today'
 import { openExercisePicker } from './Library'
 import type { Plan, PlanItem } from '../types'
@@ -17,7 +17,7 @@ export function daysText(p: Plan) {
   if (p.daily) return 'Every day'
   if (!p.days.length) return 'No days set'
   const d = ORDER.filter((x) => p.days.includes(x)).map((x) => WEEKDAYS[x])
-  return d.length > 1 ? d.slice(0, -1).join(', ') + ' and ' + d[d.length - 1] : d[0]
+  return d.length > 1 ? d.slice(0, -1).join(', ') + ' and ' + d[d.length - 1] : 'Every ' + WEEKDAYS_LONG[p.days[0]]
 }
 export function itemText(it: PlanItem) {
   const ex = exById(it.exId); const t = ex?.tracking ?? 'weightReps'

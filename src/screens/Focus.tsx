@@ -60,25 +60,20 @@ export function Focus({ s, nxt, onList, onFinish }: { s: Session; nxt: Next | nu
   return (
     <div class="focus" key={set.id}>
       {flash > 0 && <div class="fx-flash" key={flash} />}
-      <div class="fx-head">
+      <div class="fx-hero">
         {ex && <div class="fx-fig"><Figure view={bestView(ex.primary)} primary={ex.primary} secondary={ex.secondary} /></div>}
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div class="fx-kicker">Exercise {exIndex + 1} of {s.exercises.length}</div>
-          <div class="fx-name">{entry.name}</div>
-          <div class="fx-dots" aria-label={`Set ${index + 1} of ${entry.sets.length}`}>
-            {entry.sets.map((x, i) => <i key={x.id} class={x.done ? 'on' : i === index ? 'now' : ''} />)}
-          </div>
+        <div class="fx-kicker">Exercise {exIndex + 1} of {s.exercises.length}</div>
+        <div class="fx-name">{entry.name}</div>
+        <div class="fx-aim">
+          <span class="fx-set">Set {index + 1} of {entry.sets.length}</span>
+          <span class="fx-goal">{t === 'time' ? `Hold ${fmtClock(set.seconds)}${side}` : t === 'weightDistance' ? `Carry ${set.meters} m` : `${repRange(entry)} reps${side}`}</span>
         </div>
-      </div>
-
-      <div class="fx-aim">
-        <div class="fx-set">Set {index + 1} <span>of {entry.sets.length}</span></div>
-        <div class="fx-goal">
-          {t === 'time' ? `Hold ${fmtClock(set.seconds)}${side}` : t === 'weightDistance' ? `Carry ${set.meters} m` : `Aim for ${repRange(entry)} reps${side}`}
+        <div class="fx-dots" aria-label={`Set ${index + 1} of ${entry.sets.length}`}>
+          {entry.sets.map((x, i) => <i key={x.id} class={x.done ? 'on' : i === index ? 'now' : ''} />)}
         </div>
-        {prev && <div class="fx-last">Last time: {setText(entry, prev)}</div>}
+        {prev && <div class="fx-last">Last time {setText(entry, prev)}</div>}
       </div>
-      {entry.note && <div class="note" style={{ marginTop: 0, marginBottom: 12 }}>{entry.note}</div>}
+      {entry.note && <div class="fx-note">{entry.note}</div>}
       {heavier > 0 && (
         <button class="fx-tip" onClick={() => { buzz(10); updateSet(entry.id, set.id, { kg: heavier }); toast(`Going up to ${fmtW(heavier)}`, 'Nice progress.') }}>
           <TrendingUp />
@@ -118,9 +113,13 @@ export function Focus({ s, nxt, onList, onFinish }: { s: Session; nxt: Next | nu
         <button class="fx-quiet" onClick={later} disabled={exIndex === s.exercises.length - 1}><ListEnd />Do this later</button>
         <button class="fx-quiet" onClick={onList}><ListChecks />All sets</button>
       </div>
+      <div class="fx-foot">{doneSets(s)} of {totalSets(s)} sets done</div>
     </div>
   )
 }
+
+const totalSets = (s: Session) => s.exercises.reduce((a, e) => a + e.sets.length, 0)
+const doneSets = (s: Session) => s.exercises.reduce((a, e) => a + e.sets.filter((x) => x.done).length, 0)
 
 function upNext(s: Session, entry: SessionExercise, index: number) {
   if (index + 1 < entry.sets.length) return `set ${index + 2} of ${entry.name}`
@@ -239,12 +238,11 @@ export function RestOverlay({ s, rest, nxt, onPeek, onFinish }: { s: Session; re
         </button>
       )}
       <button class="fx-go" onClick={() => { buzz(10); skipRest() }}><SkipForward />{nxt ? 'Start next set' : 'Skip rest'}</button>
-      <div class="ro-foot">{doneCount(s)} of {s.exercises.reduce((a, e) => a + e.sets.length, 0)} sets done</div>
+      <div class="ro-foot">{doneSets(s)} of {totalSets(s)} sets done</div>
     </div>
   )
 }
 
-const doneCount = (s: Session) => s.exercises.reduce((a, e) => a + e.sets.filter((x) => x.done).length, 0)
 
 /** A slim rest bar shown while you change the next set during rest. */
 export function RestStrip({ rest, onOpen }: { rest: { endsAt: number; total: number }; onOpen: () => void }) {

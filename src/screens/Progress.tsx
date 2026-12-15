@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks'
-import { Scale, Flame, Trophy, Clock, Layers as LayersIcon, ChevronRight, Trash2, Plus, Dumbbell, TrendingUp, CalendarDays, Timer } from 'lucide-preact'
+import { Scale, Flame, Trophy, Clock, Layers as LayersIcon, ChevronRight, Trash2, Plus, Dumbbell, TrendingUp, Timer } from 'lucide-preact'
 import { useDB, addWeigh, deleteWeigh, deleteSession, getDB, exById } from '../store'
 import { push, pop } from '../nav'
 import { LineChart, BarChart } from '../components/Chart'
@@ -67,11 +67,16 @@ export function Progress() {
       <div class="topbar"><div class="label">Your progress</div></div>
       <div class="big-title">Progress</div>
 
-      <div class="stat-grid">
-        <div class="stat"><Flame class="ic" /><div class="v">{plural(streak, 'week')}</div><div class="k">Streak</div></div>
-        <div class="stat"><CalendarDays class="ic" /><div class="v">{month.length}</div><div class="k">Workouts in 30 days</div></div>
-        <div class="stat"><LayersIcon class="ic" /><div class="v">{fmtVolume(monthVol)}</div><div class="k">Lifted in 30 days</div></div>
-        <div class="stat"><Clock class="ic" /><div class="v">{month.length ? fmtDuration(monthTime) : '0 min'}</div><div class="k">Time in 30 days</div></div>
+      <div class="pg-hero">
+        <div class="pg-kick"><Flame />Streak</div>
+        <div class="pg-big num">{streak}</div>
+        <div class="pg-unit">{streak === 1 ? 'week in a row' : 'weeks in a row'}</div>
+        <div class="pg-row">
+          <div><b class="num">{month.length}</b><span>Workouts</span></div>
+          <div><b class="num">{fmtVolume(monthVol)}</b><span>Lifted</span></div>
+          <div><b class="num">{month.length ? fmtDuration(monthTime) : '0 min'}</b><span>Time</span></div>
+        </div>
+        <div class="pg-foot">Last 30 days</div>
       </div>
 
       <div class="section">

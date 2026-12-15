@@ -1,5 +1,5 @@
-import { Settings, Play, Check, Scale, ChevronRight, Flame, Dumbbell, Moon, ArrowLeftRight, CalendarX, Undo2 } from 'lucide-preact'
-import { useDB, startWorkout, plansForDay, getDB, todaysPlans, swapToday, missedThisWeek } from '../store'
+import { Settings, Play, Check, Scale, ChevronRight, Flame, Dumbbell, Moon, ArrowLeftRight, CalendarX, Undo2, CalendarClock, CalendarMinus, CalendarCheck, CalendarOff, RotateCcw } from 'lucide-preact'
+import { useDB, startWorkout, getDB, todaysPlans, swapToday, missedThisWeek, plansOn, isSkipped, weekEdit, moveWeekPlan, dropExtraPlan, applyCatchUp, skipMissed, resetWeek, type CatchUp } from '../store'
 import { push, openWorkout } from '../nav'
 import { BodyPair, Thumb } from '../components/Body'
 import { WEEKDAYS, WEEKDAYS_LONG, MONTHS, startOfDay, startOfWeek, DAY, fmtDay, fmtDuration, plural } from '../lib/util'
@@ -30,7 +30,8 @@ export function Today() {
   const weighs = useDB((d) => d.weighs)
   const exMap = new Map(exercises.map((e) => [e.id, e]))
   const now = new Date(), day = now.getDay()
-  useDB((d) => d.settings.swap) // redraw when today's workout is switched
+  useDB((d) => d.settings) // redraw when today's workout or the week is changed
+  const edit = weekEdit()
   const { plans: todays, swapped, planned } = todaysPlans()
   const missed = missedThisWeek()
   const daily = plans.filter((p) => p.daily && p.days.includes(day))
@@ -51,6 +52,17 @@ export function Today() {
       <div class="big-title">{hello}</div>
 
 
+      {missed.length > 0 && (
+        <div class="card row missed-card" style={{ marginBottom: 14 }}>
+          <div class="icon-btn" style={{ color: 'var(--accent2)' }}><CalendarX /></div>
+          <div class="grow">
+            <div class="t">You missed {missed[0].plan.name}</div>
+            <div class="s">It was on {WEEKDAYS_LONG[missed[0].day]}.{missed.length > 1 ? ` ${missed.length - 1} more missed.` : ''}</div>
+          </div>
+          <button class="pill-btn accent" onClick={() => openCatchUp(missed[0].plan.id, missed[0].day)}>Catch up</button>
+        </div>
+      )}
+
       {todays.length === 0 ? (
         <div class="card" style={{ padding: 20 }}>
           <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
@@ -66,12 +78,12 @@ export function Today() {
         const m = planMuscles(p, exMap); const done = doneToday(p.id)
         return (
           <div key={p.id} class="card" style={{ padding: 0, overflow: 'hidden', marginBottom: 14 }}>
-            <div style={{ background: 'radial-gradient(120% 90% at 50% 10%, rgba(255,90,54,.16), transparent 60%)', padding: '18px 36px 4px' }}>
+            <div class="today-hero">
               <BodyPair primary={m.primary} secondary={m.secondary} />
             </div>
             <div style={{ padding: '6px 18px 18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span class="badge">{swapped ? 'Switched' : 'Today'}</span>{done && <span class="badge green">Done</span>}
+                <span class="badge">{swapped ? 'Switched' : edit?.days[day] ? 'Moved here' : 'Today'}</span>{done && <span class="badge green">Done</span>}
               </div>
               <div style={{ fontSize: 28, fontWeight: 800, marginTop: 8, letterSpacing: '-.01em' }}>{p.name}</div>
               <div class="sub" style={{ fontSize: 16, marginTop: 3 }}>{p.focus}</div>
@@ -89,17 +101,6 @@ export function Today() {
           </div>
         )
       })}
-
-      {missed.length > 0 && !(todays.length && doneToday(todays[0].id)) && (
-        <div class="card row missed-card" style={{ marginBottom: 14 }}>
-          <div class="icon-btn" style={{ color: 'var(--accent2)' }}><CalendarX /></div>
-          <div class="grow">
-            <div class="t">You missed {missed[0].plan.name}</div>
-            <div class="s">It was on {WEEKDAYS_LONG[missed[0].day]}. Do it today?</div>
-          </div>
-          <button class="pill-btn accent" onClick={() => { swapToday(missed[0].plan.id); buzzToast(missed[0].plan.name) }}>Do it</button>
-        </div>
-      )}
 
       {daily.map((p) => {
         const m = planMuscles(p, exMap); const done = doneToday(p.id)
@@ -127,14 +128,18 @@ export function Today() {
       )}
 
       <div class="section">
-        <div class="section-head"><div class="section-title">This week</div></div>
+        <div class="section-head">
+          <div class="section-title">This week</div>
+          {edit && <button class="section-link" onClick={() => { resetWeek(); toast('Week is back to your plan') }}>Undo changes</button>}
+        </div>
         <div class="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4, padding: '14px 8px' }}>
           {[1, 2, 3, 4, 5, 6, 0].map((d, i) => {
             const t = wk + i * DAY
             const trained = sessions.some((s) => s.start >= t && s.start < t + DAY && !plans.find((p) => p.id === s.planId)?.daily)
             const isToday = d === day
-            const pl = isToday ? (todays[0] ?? (swapped ? undefined : plansForDay(d)[0])) : plansForDay(d)[0]
+            const pl = isToday ? (todays[0] ?? (swapped ? undefined : plansOn(d)[0])) : plansOn(d)[0]
             const wasMissed = missed.some((m) => m.day === d)
+            const skipped = !trained && isSkipped(d)
             return (
               <div key={d} style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 12.5, fontWeight: 700, color: isToday ? 'var(--accent)' : 'var(--sub)' }}>{WEEKDAYS[d]}</div>
@@ -143,7 +148,7 @@ export function Today() {
                   border: isToday && !trained ? '1.5px solid rgba(255,90,54,.7)' : wasMissed ? '1.5px dashed rgba(255,154,107,.6)' : '1px solid rgba(255,255,255,.08)' }}>
                   {trained ? <Check style={{ width: 19, height: 19 }} /> : <span class="num" style={{ fontSize: 15, fontWeight: 700 }}>{new Date(t).getDate()}</span>}
                 </div>
-                <div class="ellipsis" style={{ fontSize: 11, fontWeight: 600, color: wasMissed ? 'var(--accent2)' : 'var(--muted)' }}>{wasMissed ? 'Missed' : pl ? pl.name.split(/[ ,]/)[0] : 'Rest'}</div>
+                <div class="ellipsis" style={{ fontSize: 11, fontWeight: 600, color: wasMissed ? 'var(--accent2)' : edit?.days[d] && !trained ? 'var(--text)' : 'var(--muted)' }}>{wasMissed ? 'Missed' : skipped ? 'Skipped' : pl ? pl.name.split(/[ ,]/)[0] : 'Rest'}</div>
               </div>
             )
           })}
@@ -176,7 +181,6 @@ export function Today() {
   )
 }
 
-function buzzToast(name: string) { toast(`Today is now ${name}`, 'Change it back any time with Switch.') }
 
 /** Pick a different workout for today, for example a day you missed. */
 export function openSwitch() {
@@ -184,7 +188,7 @@ export function openSwitch() {
   function SwitchSheet() {
     const plans = useDB((d) => d.plans).filter((p) => !p.daily)
     const exercises = useDB((d) => d.exercises)
-    useDB((d) => d.settings.swap)
+    useDB((d) => d.settings)
     const exMap = new Map(exercises.map((e) => [e.id, e]))
     const { plans: cur, swapped, planned } = todaysPlans()
     const missed = missedThisWeek()
@@ -202,11 +206,20 @@ export function openSwitch() {
     }
     return (
       <SheetFrame title="Today's workout">
-        <div class="sub" style={{ fontSize: 15.5, margin: '0 2px 14px', lineHeight: 1.4 }}>Missed a day or feel like something else? Pick what you train today. Your week plan stays the same.</div>
+        <div class="sub" style={{ fontSize: 15.5, margin: '0 2px 14px', lineHeight: 1.4 }}>Feel like something else? Pick what you train today. The rest of your week stays the same.</div>
         {missed.length > 0 && <>
           <div class="label" style={{ margin: '0 4px 8px', color: 'var(--accent2)' }}>Missed this week</div>
           <div class="list" style={{ marginBottom: 18 }}>
-            {missed.map((m) => <Row key={m.plan.id} p={m.plan} note={`Missed on ${WEEKDAYS_LONG[m.day]}`} />)}
+            {missed.map((m) => {
+              const mm = planMuscles(m.plan, exMap)
+              return (
+                <button key={m.plan.id} class="row tap" onClick={() => { closeSheet(id); openCatchUp(m.plan.id, m.day) }}>
+                  <Thumb primary={mm.primary} secondary={mm.secondary} pair />
+                  <div class="grow"><div class="t">{m.plan.name}</div><div class="s">Missed on {WEEKDAYS_LONG[m.day]}</div></div>
+                  <ChevronRight class="chev" />
+                </button>
+              )
+            })}
           </div>
         </>}
         <div class="label" style={{ margin: '0 4px 8px' }}>All workouts</div>
@@ -221,6 +234,48 @@ export function openSwitch() {
           </button>
         </div>
         {swapped && planned[0] && <button class="btn secondary" style={{ marginTop: 16 }} onClick={() => pick(null, planned[0].name)}><Undo2 />Back to {planned[0].name}</button>}
+        {weekEdit() && <button class="btn secondary" style={{ marginTop: 10 }} onClick={() => { resetWeek(); closeSheet(id); toast('Week is back to your plan') }}><RotateCcw />Undo week changes</button>}
+      </SheetFrame>
+    )
+  }
+}
+
+/** A missed workout: do it today, move the week, drop the extra day or skip it. */
+export function openCatchUp(planId: string, missedDay: number) {
+  const id = openSheet(() => <CatchUpSheet />)
+  function CatchUpSheet() {
+    useDB((d) => d.settings)
+    const plan = getDB().plans.find((p) => p.id === planId)
+    if (!plan) return <SheetFrame title="Catch up"><div class="sub">This workout no longer exists.</div></SheetFrame>
+    const todayPlan = todaysPlans().plans[0]
+    const move = moveWeekPlan(plan), drop = dropExtraPlan(plan)
+    const when = (c: CatchUp) => (c.firstDay === new Date().getDay() ? 'today' : 'tomorrow')
+    const lastName = (c: CatchUp) => c.dropped ? `${c.dropped.name} on ${WEEKDAYS_LONG[c.droppedDay]} is dropped this week.` : 'Nothing is dropped.'
+    const done = (msg: string) => { closeSheet(id); toast(msg) }
+    const Opt = ({ icon, title, text, onClick, main }: { icon: any; title: string; text: string; onClick: () => void; main?: boolean }) => (
+      <button class={'choice' + (main ? ' main' : '')} onClick={onClick}>
+        <div class="choice-ic">{icon}</div>
+        <div class="grow"><div class="t">{title}</div><div class="s">{text}</div></div>
+        <ChevronRight class="chev" />
+      </button>
+    )
+    return (
+      <SheetFrame title={`You missed ${plan.name}`}>
+        <div class="sub" style={{ fontSize: 15.5, margin: '0 2px 16px', lineHeight: 1.4 }}>It was on {WEEKDAYS_LONG[missedDay]}. Pick how to catch up.</div>
+        <div class="choices">
+          {move && <Opt main icon={<CalendarClock />} title="Move my week"
+            text={`${plan.name} ${when(move)}, and every day after moves one day later. ${lastName(move)}`}
+            onClick={() => { applyCatchUp(move, missedDay); done(`Week moved. ${plan.name} is ${when(move)}`) }} />}
+          {drop && drop.dropped && <Opt icon={<CalendarMinus />} title={`Drop ${drop.dropped.name} day`}
+            text={`${plan.name} ${when(drop)}. The days up to ${WEEKDAYS_LONG[drop.droppedDay]} move one day later, and ${drop.dropped.name} is dropped this week.`}
+            onClick={() => { applyCatchUp(drop, missedDay); done(`${drop.dropped!.name} dropped. ${plan.name} is ${when(drop)}`) }} />}
+          <Opt icon={<CalendarCheck />} title="Just today"
+            text={todayPlan && todayPlan.id !== plan.id ? `${plan.name} today instead of ${todayPlan.name}. The rest of the week stays the same.` : `${plan.name} today. The rest of the week stays the same.`}
+            onClick={() => { swapToday(plan.id); done(`Today is now ${plan.name}`) }} />
+          <Opt icon={<CalendarOff />} title="Skip it"
+            text={`Leave ${plan.name} this week. It stops showing as missed.`}
+            onClick={() => { skipMissed(missedDay); done(`${plan.name} skipped this week`) }} />
+        </div>
       </SheetFrame>
     )
   }
