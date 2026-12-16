@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'preact/hooks'
 import { Settings, Play, Check, Scale, ChevronRight, Flame, Dumbbell, Moon, ArrowLeftRight, CalendarX, Undo2, CalendarClock, CalendarMinus, CalendarCheck, CalendarOff, RotateCcw } from 'lucide-preact'
-import { useDB, startWorkout, getDB, todaysPlans, swapToday, missedThisWeek, plansOn, isSkipped, weekEdit, moveWeekPlan, dropExtraPlan, applyCatchUp, skipMissed, resetWeek, type CatchUp } from '../store'
+import { useDB, startWorkout, getDB, todaysPlans, swapToday, missedThisWeek, plansOn, isSkipped, weekEdit, moveWeekPlan, dropExtraPlan, applyCatchUp, skipMissed, resetWeek, weekChanged, missedWeekdays, type CatchUp } from '../store'
 import { push, openWorkout } from '../nav'
 import { BodyPair, Thumb } from '../components/Body'
 import { WEEKDAYS, WEEKDAYS_LONG, MONTHS, startOfDay, startOfWeek, DAY, fmtDay, fmtDuration, plural } from '../lib/util'
@@ -22,7 +23,19 @@ export async function startPlan(planId?: string) {
   startWorkout(planId); openWorkout(true)
 }
 
+/** Redraws when the date changes, for example when you open the app the next morning. */
+function useToday() {
+  const [, setKey] = useState(new Date().toDateString())
+  useEffect(() => {
+    const check = () => setKey(new Date().toDateString())
+    const i = setInterval(check, 60000)
+    document.addEventListener('visibilitychange', check)
+    return () => { clearInterval(i); document.removeEventListener('visibilitychange', check) }
+  }, [])
+}
+
 export function Today() {
+  useToday()
   const plans = useDB((d) => d.plans)
   const exercises = useDB((d) => d.exercises)
   const sessions = useDB((d) => d.sessions)
@@ -34,7 +47,8 @@ export function Today() {
   const edit = weekEdit()
   const { plans: todays, swapped, planned } = todaysPlans()
   const missed = missedThisWeek()
-  const daily = plans.filter((p) => p.daily && p.days.includes(day))
+  const missedDays = missedWeekdays()
+  const daily = plans.filter((p) => p.daily)
   const today0 = startOfDay(Date.now())
   const doneToday = (id: string) => sessions.some((s) => s.planId === id && s.start >= today0)
   const hour = now.getHours()
@@ -130,7 +144,7 @@ export function Today() {
       <div class="section">
         <div class="section-head">
           <div class="section-title">This week</div>
-          {edit && <button class="section-link" onClick={() => { resetWeek(); toast('Week is back to your plan') }}>Undo changes</button>}
+          {weekChanged() && <button class="section-link" onClick={() => { resetWeek(); toast('Week is back to your plan') }}>Undo changes</button>}
         </div>
         <div class="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 4, padding: '14px 8px' }}>
           {[1, 2, 3, 4, 5, 6, 0].map((d, i) => {
@@ -138,8 +152,8 @@ export function Today() {
             const trained = sessions.some((s) => s.start >= t && s.start < t + DAY && !plans.find((p) => p.id === s.planId)?.daily)
             const isToday = d === day
             const pl = isToday ? (todays[0] ?? (swapped ? undefined : plansOn(d)[0])) : plansOn(d)[0]
-            const wasMissed = missed.some((m) => m.day === d)
-            const skipped = !trained && isSkipped(d)
+            const wasMissed = missedDays.has(d)
+            const skipped = !trained && !isToday && isSkipped(d)
             return (
               <div key={d} style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 12.5, fontWeight: 700, color: isToday ? 'var(--accent)' : 'var(--sub)' }}>{WEEKDAYS[d]}</div>
@@ -234,7 +248,7 @@ export function openSwitch() {
           </button>
         </div>
         {swapped && planned[0] && <button class="btn secondary" style={{ marginTop: 16 }} onClick={() => pick(null, planned[0].name)}><Undo2 />Back to {planned[0].name}</button>}
-        {weekEdit() && <button class="btn secondary" style={{ marginTop: 10 }} onClick={() => { resetWeek(); closeSheet(id); toast('Week is back to your plan') }}><RotateCcw />Undo week changes</button>}
+        {weekChanged() && <button class="btn secondary" style={{ marginTop: 10 }} onClick={() => { resetWeek(); closeSheet(id); toast('Week is back to your plan') }}><RotateCcw />Undo week changes</button>}
       </SheetFrame>
     )
   }
@@ -265,16 +279,16 @@ export function openCatchUp(planId: string, missedDay: number) {
         <div class="choices">
           {move && <Opt main icon={<CalendarClock />} title="Move my week"
             text={`${plan.name} ${when(move)}, and every day after moves one day later. ${lastName(move)}`}
-            onClick={() => { applyCatchUp(move, missedDay); done(`Week moved. ${plan.name} is ${when(move)}`) }} />}
+            onClick={() => { applyCatchUp(move, plan.id); done(`Week moved. ${plan.name} is ${when(move)}`) }} />}
           {drop && drop.dropped && <Opt icon={<CalendarMinus />} title={`Drop ${drop.dropped.name} day`}
             text={`${plan.name} ${when(drop)}. The days up to ${WEEKDAYS_LONG[drop.droppedDay]} move one day later, and ${drop.dropped.name} is dropped this week.`}
-            onClick={() => { applyCatchUp(drop, missedDay); done(`${drop.dropped!.name} dropped. ${plan.name} is ${when(drop)}`) }} />}
+            onClick={() => { applyCatchUp(drop, plan.id); done(`${drop.dropped!.name} dropped. ${plan.name} is ${when(drop)}`) }} />}
           <Opt icon={<CalendarCheck />} title="Just today"
             text={todayPlan && todayPlan.id !== plan.id ? `${plan.name} today instead of ${todayPlan.name}. The rest of the week stays the same.` : `${plan.name} today. The rest of the week stays the same.`}
             onClick={() => { swapToday(plan.id); done(`Today is now ${plan.name}`) }} />
           <Opt icon={<CalendarOff />} title="Skip it"
             text={`Leave ${plan.name} this week. It stops showing as missed.`}
-            onClick={() => { skipMissed(missedDay); done(`${plan.name} skipped this week`) }} />
+            onClick={() => { skipMissed(plan.id); done(`${plan.name} skipped this week`) }} />
         </div>
       </SheetFrame>
     )

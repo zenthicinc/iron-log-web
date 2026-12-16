@@ -99,10 +99,15 @@ export function Seg<T extends string>({ value, options, onChange }: { value: T; 
 /** Press and hold repeats, so big jumps are quick. */
 export function useRepeat(fn: () => void) {
   const t = useRef<number>(0); const i = useRef<number>(0)
+  // Each repeat uses the newest value, so holding keeps counting instead of repeating one step.
+  const cur = useRef(fn); cur.current = fn
   const stop = () => { clearTimeout(t.current); clearInterval(i.current) }
   useEffect(() => stop, [])
   return {
-    onPointerDown: (e: PointerEvent) => { e.preventDefault(); fn(); t.current = window.setTimeout(() => { i.current = window.setInterval(fn, 90) }, 420) },
+    onPointerDown: (e: PointerEvent) => {
+      e.preventDefault(); stop(); cur.current()
+      t.current = window.setTimeout(() => { i.current = window.setInterval(() => cur.current(), 90) }, 420)
+    },
     onPointerUp: stop, onPointerLeave: stop, onPointerCancel: stop,
     onContextMenu: (e: Event) => e.preventDefault(),
   }

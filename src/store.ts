@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import type { DB, Exercise, Plan, Session, SessionExercise, SetEntry, Settings, Weigh, WeekEdit } from './types'
 import { CATALOG, seedPlans, FOREARMS, FOREARMS_NAME, FOREARMS_FOCUS, item } from './data/seed'
 import { idbGetAll, idbPut } from './lib/idb'
@@ -14,21 +14,27 @@ let db: DB = {
 }
 const listeners = new Set<() => void>()
 const dirty = new Set<keyof DB>()
-let timer: number | undefined
+let queued = false
 
 export const getDB = () => db
 function set(patch: Partial<DB>) {
   db = { ...db, ...patch }
   for (const k of Object.keys(patch) as (keyof DB)[]) dirty.add(k)
   listeners.forEach((l) => l())
-  clearTimeout(timer)
-  timer = window.setTimeout(flush, 250)
+  // Save right away (once per burst of changes), so nothing is lost if the app is closed
+  // or reloads straight after a tap.
+  if (!queued) { queued = true; queueMicrotask(() => { queued = false; flush() }) }
 }
 export async function flush() {
   if (!dirty.size) return
   const entries = [...dirty].map((k) => [k, db[k]] as [string, unknown])
   dirty.clear()
-  try { await idbPut(entries) } catch (e) { console.error('save failed', e) }
+  try { await idbPut(entries) } catch (e) {
+    // Keep the changes and try again soon, so a failed save never loses a tap.
+    console.error('save failed', e)
+    for (const [k] of entries) dirty.add(k as keyof DB)
+    setTimeout(flush, 1000)
+  }
 }
 if (typeof window !== 'undefined') {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush() })
@@ -60,6 +66,7 @@ export async function loadDB() {
       dirty.add('plans'); dirty.add('settings')
     }
     db = next
+    await flush()
   }
   try { await navigator.storage?.persist?.() } catch { /* not supported */ }
   listeners.forEach((l) => l())
@@ -84,13 +91,16 @@ function forearmThursday(plans: Plan[]): Plan[] {
 
 export function useDB<T>(sel: (d: DB) => T): T {
   const [, force] = useState(0)
+  // Always use the newest selector and compare with what was last drawn.
+  const selRef = useRef(sel), last = useRef<T>(undefined as T)
+  selRef.current = sel
   useEffect(() => {
-    let last = sel(db)
-    const l = () => { const v = sel(db); if (v !== last) { last = v; force((n) => n + 1) } }
+    const l = () => { if (selRef.current(db) !== last.current) force((n) => n + 1) }
     listeners.add(l)
+    l() // catch a change made between the first draw and now
     return () => { listeners.delete(l) }
   }, [])
-  return sel(db)
+  return (last.current = sel(db))
 }
 
 /* ---------- lookups ---------- */
@@ -139,29 +149,47 @@ export function todaysPlans(): { plans: Plan[]; swapped: boolean; planned: Plan[
 
 /** Use another plan today, or 'rest', or null to go back to the plan for today. */
 export function swapToday(planId: string | null) {
-  updateSettings({ swap: planId ? { day: dayStart(Date.now()), planId } : null })
+  const t0 = dayStart(Date.now()), w = weekEdit()
+  // A rest day you pick stays a rest day: it never shows as missed later in the week.
+  const rest = (w?.rest ?? []).filter((d) => d !== t0)
+  if (planId === 'rest') rest.push(t0)
+  const week = w || rest.length ? { ...(w ?? { start: weekStart(), days: {}, skipped: [] }), rest } : null
+  updateSettings({ swap: planId ? { day: t0, planId } : null, week })
 }
 
 const trainedOn = (t: number) => db.sessions.some((s) => s.start >= t && s.start < t + DAY_MS)
 
-/**
- * Workouts planned earlier this week (from Monday) that were not done.
- * A plan counts as done if it was trained on its day or any day after it.
- */
-export function missedThisWeek(): { plan: Plan; day: number }[] {
+const isDailyPlan = (id?: string) => !!id && !!db.plans.find((p) => p.id === id)?.daily
+
+/** Every planned workout earlier this week (from Monday) that was not done, one entry per day. */
+function missedDays(): { plan: Plan; day: number }[] {
   const today0 = dayStart(Date.now())
   const out: { plan: Plan; day: number }[] = []
   for (let t = weekStart(); t < today0; t += DAY_MS) {
     const d = new Date(t).getDay()
-    if (isSkipped(d)) continue
+    if (isSkipped(d) || weekEdit()?.rest?.includes(t)) continue
+    // Any workout trained that day counts for that day, even one you switched to.
+    if (db.sessions.some((s) => s.start >= t && s.start < t + DAY_MS && !isDailyPlan(s.planId))) continue
     for (const p of plansOn(d)) {
-      const done = db.sessions.some((s) => s.start >= t && (s.planId === p.id || (s.start < t + DAY_MS && !s.planId)))
-      if (!done && !out.some((x) => x.plan.id === p.id)) out.push({ plan: p, day: d })
+      // A plan also counts as done if you trained it on any later day.
+      if (!db.sessions.some((s) => s.start >= t && s.planId === p.id)) out.push({ plan: p, day: d })
     }
   }
   // A plan that is also today's plan is not a missed one to make up.
   const todays = new Set(todaysPlans().plans.map((p) => p.id))
-  return out.filter((x) => !todays.has(x.plan.id)).reverse()
+  return out.filter((x) => !todays.has(x.plan.id))
+}
+/** Weekdays this week that show as missed. */
+export const missedWeekdays = () => new Set(missedDays().map((x) => x.day))
+
+/**
+ * Workouts planned earlier this week that were not done, newest first.
+ * A plan missed on two days shows once, with its latest day.
+ */
+export function missedThisWeek(): { plan: Plan; day: number }[] {
+  const out: { plan: Plan; day: number }[] = []
+  for (const x of missedDays().reverse()) if (!out.some((y) => y.plan.id === x.plan.id)) out.push(x)
+  return out
 }
 
 /** Ways to catch up on a missed workout, with what each one does to the rest of the week. */
@@ -193,21 +221,34 @@ export const dropExtraPlan = (missed: Plan) => catchUp(missed, true)
 
 function editWeek(f: (w: WeekEdit) => WeekEdit, clearSwap = false) {
   const w = weekEdit() ?? { start: weekStart(), days: {}, skipped: [] }
-  const week = f({ ...w, days: { ...w.days }, skipped: [...w.skipped] })
+  const week = f({ ...w, days: { ...w.days }, skipped: [...w.skipped], rest: [...(w.rest ?? [])] })
   updateSettings(clearSwap ? { week, swap: null } : { week })
 }
-/** Apply a catch-up plan. The missed day stops counting as missed. */
-export function applyCatchUp(c: CatchUp, missedDay: number) {
+/** Skips every day this week where a plan shows as missed, so it never comes back once handled. */
+const withSkipped = (w: WeekEdit, planId: string) => {
+  const days = missedDays().filter((x) => x.plan.id === planId).map((x) => x.day)
+  return [...w.skipped, ...days.filter((d) => !w.skipped.includes(d))]
+}
+/** Apply a catch-up plan. The missed workout stops counting as missed. */
+export function applyCatchUp(c: CatchUp, planId: string) {
   // A switch you made for today only goes away if the new plan changes today.
   const today = new Date().getDay()
-  editWeek((w) => ({ ...w, days: { ...w.days, ...c.days }, skipped: w.skipped.includes(missedDay) ? w.skipped : [...w.skipped, missedDay] }), today in c.days)
+  editWeek((w) => ({ ...w, days: { ...w.days, ...c.days }, skipped: withSkipped(w, planId) }), today in c.days)
 }
 /** Leave a missed workout. It stops showing as missed. */
-export function skipMissed(day: number) {
-  editWeek((w) => ({ ...w, skipped: w.skipped.includes(day) ? w.skipped : [...w.skipped, day] }))
+export function skipMissed(planId: string) {
+  editWeek((w) => ({ ...w, skipped: withSkipped(w, planId) }))
 }
 /** Put this week back to your normal plan. Finished workouts stay. */
-export function resetWeek() { updateSettings({ week: null }) }
+export function resetWeek() {
+  const rest = weekEdit()?.rest
+  updateSettings({ week: rest?.length ? { start: weekStart(), days: {}, skipped: [], rest } : null })
+}
+/** True when this week has changes you made, like a moved or skipped day. */
+export function weekChanged() {
+  const w = weekEdit()
+  return !!w && (Object.keys(w.days).length > 0 || w.skipped.length > 0)
+}
 
 /* ---------- settings ---------- */
 export const updateSettings = (p: Partial<Settings>) => set({ settings: { ...db.settings, ...p } })
@@ -358,11 +399,15 @@ export function completeSet(entryId: string, setId: string): RecordHit | null {
   const remaining = cur.exercises.some((x) => x.sets.some((y) => !y.done))
   if (remaining && e.rest > 0) {
     const nxt = nextSet(cur)
-    set({ rest: { endsAt: now + e.rest * 1000, total: e.rest, label: nxt ? `${nxt.entry.name}, set ${nxt.index + 1}` : '' } })
+    set({ rest: { endsAt: now + e.rest * 1000, total: e.rest, label: nxt ? `${nxt.entry.name}, set ${nxt.index + 1}` : '', setId } })
   } else set({ rest: null })
   return hit
 }
-export function undoSet(entryId: string, setId: string) { updateSet(entryId, setId, { done: false, doneAt: undefined }) }
+export function undoSet(entryId: string, setId: string) {
+  updateSet(entryId, setId, { done: false, doneAt: undefined })
+  // Undoing the set you just finished also stops the rest it started.
+  if (db.rest?.setId === setId) set({ rest: null })
+}
 export function nextSet(s: Session | null) {
   if (!s) return null
   for (const entry of s.exercises) {

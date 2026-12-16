@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { ChevronDown, Ellipsis, Check, Plus, SkipForward, Pencil, ArrowUpDown, Trash2, Trophy, GripVertical, Play, Square, Minus, RotateCcw, Maximize2, ListChecks } from 'lucide-preact'
 import {
-  useDB, getDB, completeSet, undoSet, updateSet, addSet, removeSet, nextSet, changeRest, skipRest, finishWorkout, discardWorkout,
+  useDB, getDB, undoSet, updateSet, addSet, removeSet, nextSet, changeRest, skipRest, finishWorkout, discardWorkout,
   renameWorkout, addToWorkout, removeFromWorkout, moveInWorkout, setEntryRest, lastSetsFor, exById, updateSettings,
 } from '../store'
 import { Focus, RestOverlay, RestStrip } from './Focus'
@@ -270,7 +270,7 @@ function ExerciseCard({ e, reorder, nextId }: { e: SessionExercise; reorder: boo
           <button class={'set-check' + (x.done ? ' on' : '')} aria-label={x.done ? `Undo set ${i + 1}` : `Mark set ${i + 1} done`}
             onClick={() => {
               if (x.done) undoSet(e.id, x.id)
-              else { buzz(15); const hit = completeSet(e.id, x.id); if (hit) { sound('record'); toast('New record', `${hit.exercise}: ${hit.text}`, 'gold') } }
+              else markSetDone(e.id, x.id)
             }}><Check /></button>
         </div>
       ))}
@@ -304,7 +304,7 @@ function openSetEditor(entryId: string, setId: string) {
         <div class="dialog-actions">
           {x.done
             ? <button class="btn secondary" onClick={() => { undoSet(e.id, x.id); closeSheet(id) }}><RotateCcw />Mark as not done</button>
-            : <button class="btn primary" onClick={() => { closeSheet(id); const hit = completeSet(e.id, x.id); if (hit) { sound('record'); toast('New record', `${hit.exercise}: ${hit.text}`, 'gold') } }}><Check />Set done</button>}
+            : <button class="btn primary" onClick={() => { closeSheet(id); markSetDone(e.id, x.id) }}><Check />Set done</button>}
           {e.sets.length > 1 && <button class="btn danger" onClick={() => { removeSet(e.id, x.id); closeSheet(id) }}><Trash2 />Remove this set</button>}
         </div>
       </SheetFrame>

@@ -123,7 +123,7 @@ export function PlanEditor({ id }: { id: string }) {
           </div>
           <div class="row" style={{ padding: '14px 0 0', minHeight: 0 }}>
             <div class="grow"><div class="t">Every day</div><div class="s">For small routines like daily core</div></div>
-            <Switch on={p.daily} onChange={(v) => up({ daily: v, days: v ? [0, 1, 2, 3, 4, 5, 6] : [] })} />
+            <Switch on={p.daily} onChange={(v) => up(v || p.days.length < 7 ? { daily: v } : { daily: v, days: [] })} />
           </div>
         </div>
       </div>

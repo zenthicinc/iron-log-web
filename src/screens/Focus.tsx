@@ -51,8 +51,10 @@ export function Focus({ s, nxt, onList, onFinish }: { s: Session; nxt: Next | nu
     && last.every((x) => x.reps >= entry.repMax) && set.kg <= lastBest ? stepW(lastBest, 1) : 0
 
   const done = () => { setFlash(Date.now()); markSetDone(entry.id, set.id) }
+  // Only worth moving if something else is still left to do.
+  const canLater = exIndex >= 0 && exIndex < s.exercises.length - 1 && s.exercises.some((e) => e.id !== entry.id && e.sets.some((x) => !x.done))
   const later = () => {
-    if (exIndex < 0 || exIndex === s.exercises.length - 1) return
+    if (!canLater) return
     moveInWorkout(exIndex, s.exercises.length - 1)
     buzz(10); toast(`${entry.name} moved to the end`, busyKit.has(exById(entry.exId)?.equipment ?? 'other') ? 'Do it when the machine is free.' : 'It waits for you at the end.')
   }
@@ -110,7 +112,7 @@ export function Focus({ s, nxt, onList, onFinish }: { s: Session; nxt: Next | nu
       )}
 
       <div class="fx-quiet-row">
-        <button class="fx-quiet" onClick={later} disabled={exIndex === s.exercises.length - 1}><ListEnd />Do this later</button>
+        <button class="fx-quiet" onClick={later} disabled={!canLater}><ListEnd />Do this later</button>
         <button class="fx-quiet" onClick={onList}><ListChecks />All sets</button>
       </div>
       <div class="fx-foot">{doneSets(s)} of {totalSets(s)} sets done</div>
